@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useImperativeHandle, forwardRef } from 'react';
 import { Maximize2, Minimize2, RotateCcw, Sparkles } from 'lucide-react';
 import { PROFILE } from '../data/profile';
+import { GITHUB_REPOS } from '../data/githubRepos';
 import { THEMES, THEME_ORDER, ThemeId, resolveThemeId } from '../data/themes';
 import {
   VfsDir,
@@ -47,6 +48,8 @@ const ALL_COMMANDS = [
   'cat',
   'tree',
   'grep',
+  'repos',
+  'gh',
   'projects',
   'experience',
   'education',
@@ -249,11 +252,11 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs py-0.5">
             {[
               ['mvn test', 'Run animated JUnit 5 suite'],
+              ['repos [java|go|web]', 'Browse all 27 public GitHub repos'],
               ['git log', 'Career & AITU commit graph'],
               ['java Adilzhan.java', 'Execute bio class'],
               ['neofetch', 'Developer spec card'],
               ['ls / cd / cat / tree', 'Explore virtual files'],
-              ['projects / skills', 'Jump or inspect sections'],
               ['theme <name>', 'Switch color theme'],
               ['sudo hire-me / sl / vim', 'Easter eggs'],
             ].map(([c, d]) => (
@@ -556,6 +559,65 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
               BUGS: Catches 95% of defects (100% Critical/Major) and writes 104+ JUnit tests.
             </div>
           </div>
+        );
+        return;
+      }
+
+      if (cmd === 'repos' || (cmd === 'gh' && (!args[0] || args[0].toLowerCase() === 'repos'))) {
+        const filterTerm = (cmd === 'gh' ? args.slice(1).join(' ') : rest).trim().toLowerCase();
+        const matched = GITHUB_REPOS.filter((r) => {
+          if (!filterTerm) return true;
+          return (
+            r.name.toLowerCase().includes(filterTerm) ||
+            r.language.toLowerCase().includes(filterTerm) ||
+            r.category.toLowerCase().includes(filterTerm) ||
+            r.description.toLowerCase().includes(filterTerm)
+          );
+        });
+        const shown = matched.slice(0, 10);
+        pushEntry(
+          trimmed,
+          matched.length === 0 ? (
+            <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              No public repos matching &quot;{filterTerm}&quot;. Try `repos java`, `repos go`, or `repos web`.
+            </div>
+          ) : (
+            <div className="space-y-1 text-xs py-0.5">
+              <div style={{ color: 'var(--text-subtle)' }}>
+                Showing {shown.length} of {matched.length} public repos{filterTerm ? ` matching "${filterTerm}"` : ''}:
+              </div>
+              {shown.map((r) => (
+                <div key={r.name} className="flex flex-wrap items-baseline gap-x-2">
+                  <a
+                    href={r.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium hover:underline"
+                    style={{ color: 'var(--accent-secondary)' }}
+                  >
+                    {r.name}
+                  </a>
+                  <span style={{ color: 'var(--accent-peach)' }}>[{r.language}]</span>
+                  {r.liveUrl && (
+                    <a
+                      href={r.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline"
+                      style={{ color: 'var(--accent-green)' }}
+                    >
+                      demo↗
+                    </a>
+                  )}
+                </div>
+              ))}
+              {matched.length > shown.length && (
+                <div style={{ color: 'var(--text-muted)' }}>
+                  ...and {matched.length - shown.length} more. Try `repos go`, `repos pattern`, or scroll to Projects.
+                </div>
+              )}
+            </div>
+          )
         );
         return;
       }
@@ -1000,7 +1062,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           }}
         >
           <Sparkles className="w-3 h-3 shrink-0 mr-0.5" style={{ color: 'var(--accent-primary)' }} />
-          {['mvn test', 'git log', 'neofetch', 'sudo hire-me', 'theme', 'help'].map((cmd) => (
+          {['mvn test', 'repos', 'git log', 'neofetch', 'sudo hire-me', 'help'].map((cmd) => (
             <button
               key={cmd}
               onClick={(e) => {

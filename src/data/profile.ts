@@ -99,9 +99,9 @@ export const PROFILE = {
   ],
 
   heroMetrics: [
-    { value: '147+', label: 'Tests & Suites', detail: '104 Graph + 30 DSA + 13 OOP suites' },
+    { value: '161+', label: 'Tests & Suites', detail: '104 Graph + 30 DSA + 14 KMP + 13 OOP' },
     { value: '95%', label: 'Bugs Caught @ a1qa', detail: '100% of Critical & Major defects' },
-    { value: '4', label: 'Featured Projects', detail: 'Java 17, Algorithms, Patterns, AI' },
+    { value: '27', label: 'Public GitHub Repos', detail: 'Java 17, Go, Patterns, Web & Demos' },
     { value: '4.0', label: 'Social GPA @ AITU', detail: '3.33 Academic GPA · Chess & Basketball' },
   ],
 

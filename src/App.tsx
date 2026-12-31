@@ -19,6 +19,7 @@ import { THEMES, THEME_ORDER, ThemeId } from './data/themes';
 import { Navbar } from './components/Navbar';
 import { HeroTerminal, HeroTerminalHandle } from './components/HeroTerminal';
 import { CommandMenu } from './components/CommandMenu';
+import { GitHubProjectsGrid } from './components/GitHubProjectsGrid';
 
 const THEME_STORAGE_KEY = 'adilzhandev-minimal-theme';
 
@@ -231,7 +232,7 @@ export function App() {
                 {PROFILE.location}
               </span>
               <span>·</span>
-              <span>147+ JUnit tests</span>
+              <span>27 public repos</span>
               <span>·</span>
               <span>95% bugs caught @ a1qa</span>
             </div>
@@ -451,6 +452,9 @@ export function App() {
               </article>
             ))}
           </div>
+
+          {/* Filterable Archive of All 27 Public GitHub Repositories */}
+          <GitHubProjectsGrid />
         </section>
 
         {/* ================= EXPERIENCE ================= */}

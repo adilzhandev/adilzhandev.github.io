@@ -8,6 +8,7 @@ import {
   CornerDownLeft,
 } from 'lucide-react';
 import { PROFILE } from '../data/profile';
+import { GITHUB_REPOS } from '../data/githubRepos';
 import { THEMES, THEME_ORDER, ThemeId } from '../data/themes';
 
 interface CommandMenuProps {
@@ -98,6 +99,17 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
     ];
 
     const cliItems: MenuItem[] = [
+      {
+        id: 'cli:repos',
+        group: 'Terminal',
+        title: 'Run `repos`',
+        subtitle: `List all ${GITHUB_REPOS.length} public GitHub repositories right in CLI`,
+        keywords: 'repos github projects list go java',
+        action: () => {
+          onClose();
+          onRunTerminalCommand('repos');
+        },
+      },
       {
         id: 'cli:mvn',
         group: 'Terminal',
