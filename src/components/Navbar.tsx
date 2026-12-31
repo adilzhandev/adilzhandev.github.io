@@ -46,10 +46,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Brand Monogram */}
         <a
           href="#top"
-          className="font-display font-bold text-lg tracking-tight flex items-center gap-1 group shrink-0"
+          className="font-display font-bold text-base sm:text-lg tracking-tight flex items-center gap-1 group shrink-0"
           style={{ color: 'var(--text-primary)' }}
         >
-          <span>adilzhan</span>
+          <span>adilzhandev</span>
           <span
             className="w-1.5 h-1.5 rounded-full inline-block mt-1 transition-transform group-hover:scale-125"
             style={{ backgroundColor: 'var(--accent-primary)' }}
