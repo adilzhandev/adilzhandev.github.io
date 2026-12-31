@@ -858,8 +858,8 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
 
     return (
       <div
-        className={`rounded-2xl border overflow-hidden flex flex-col font-mono-code shadow-2xl transition-all ${
-          isModal ? 'h-[72vh] w-full' : 'h-[400px] sm:h-[420px] w-full'
+        className={`rounded-2xl border overflow-hidden flex flex-col font-mono-code shadow-2xl transition-all min-w-0 max-w-full ${
+          isModal ? 'h-[72vh] w-full' : 'h-[390px] sm:h-[420px] w-full'
         }`}
         style={{
           backgroundColor: 'var(--bg-terminal)',
@@ -919,7 +919,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         {/* Interactive Output & Prompt */}
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3 text-xs sm:text-[13px]"
+          className="flex-1 overflow-y-auto overflow-x-hidden px-3.5 sm:px-4 py-3.5 space-y-3 text-[11px] sm:text-[13px] break-words"
         >
           {vimTrapOpen ? (
             <div className="h-full flex flex-col justify-between text-xs">
@@ -993,7 +993,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
 
         {/* Clickable Quick Command Pills Footer */}
         <div
-          className="shrink-0 px-3.5 py-2.5 border-t flex items-center gap-1.5 overflow-x-auto select-none"
+          className="shrink-0 px-3 sm:px-3.5 py-2.5 border-t flex flex-wrap items-center gap-1.5 select-none"
           style={{
             backgroundColor: 'var(--bg-terminal-bar)',
             borderColor: 'var(--border-subtle)',
@@ -1007,7 +1007,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
                 e.stopPropagation();
                 if (!runningAsync) executeCommand(cmd);
               }}
-              className="px-2.5 py-1 rounded-full border text-[11px] shrink-0 transition-all cursor-pointer hover:border-white/25"
+              className="px-2 sm:px-2.5 py-1 rounded-full border text-[10px] sm:text-[11px] shrink-0 transition-all cursor-pointer hover:border-white/25"
               style={{
                 backgroundColor: 'var(--bg-pill)',
                 borderColor: 'var(--border-subtle)',

@@ -246,6 +246,9 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command Menu"
       className="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] px-4 bg-black/70 backdrop-blur-sm"
       onClick={onClose}
     >

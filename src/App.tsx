@@ -126,19 +126,19 @@ export function App() {
 
       <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8">
         {/* ================= HERO SECTION ================= */}
-        <section className="pt-14 pb-20 lg:pt-20 lg:pb-28 grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        <section className="pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-28 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
           {/* Left: Human, Confident Intro */}
-          <div className="lg:col-span-6 space-y-7">
+          <div className="min-w-0 lg:col-span-6 space-y-6 sm:space-y-7">
             {/* Availability Pill */}
             <div
-              className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border text-xs font-medium"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[11px] sm:text-xs font-medium max-w-full"
               style={{
                 backgroundColor: 'var(--bg-pill)',
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-secondary)',
               }}
             >
-              <span className="relative flex h-2 w-2">
+              <span className="relative flex h-2 w-2 shrink-0">
                 <span
                   className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
                   style={{ backgroundColor: 'var(--accent-green)' }}
@@ -148,7 +148,7 @@ export function App() {
                   style={{ backgroundColor: 'var(--accent-green)' }}
                 />
               </span>
-              <span>Open to Java Backend Internships · Astana / Remote</span>
+              <span className="truncate">Open to Java Backend Internships · Astana / Remote</span>
             </div>
 
             {/* Display Heading */}
@@ -238,7 +238,7 @@ export function App() {
           </div>
 
           {/* Right: Sleek Interactive Hero Terminal Card */}
-          <div className="lg:col-span-6 relative">
+          <div className="min-w-0 lg:col-span-6 relative">
             <div
               aria-hidden="true"
               className="absolute -inset-4 rounded-3xl blur-2xl opacity-55 pointer-events-none"
@@ -318,21 +318,21 @@ export function App() {
             </a>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {PROFILE.projects.map((project) => (
               <article
                 key={project.id}
-                className="group rounded-2xl border p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/18"
+                className="min-w-0 group rounded-2xl border p-5 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/18"
                 style={{
                   backgroundColor: 'var(--bg-card)',
                   borderColor: 'var(--border-subtle)',
                 }}
               >
-                <div className="space-y-4">
+                <div className="space-y-4 min-w-0">
                   {/* Top Meta */}
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
-                      className="font-mono-code text-[11px] px-2.5 py-1 rounded-full border"
+                      className="font-mono-code text-[11px] px-2.5 py-1 rounded-full border shrink-0 whitespace-nowrap"
                       style={{
                         backgroundColor: 'var(--bg-pill)',
                         borderColor: 'var(--border-subtle)',
@@ -341,7 +341,7 @@ export function App() {
                     >
                       {project.category}
                     </span>
-                    <span className="text-xs truncate" style={{ color: 'var(--text-subtle)' }}>
+                    <span className="text-xs truncate min-w-0" style={{ color: 'var(--text-subtle)' }}>
                       {project.context.split('·')[0].trim()}
                     </span>
                   </div>
@@ -477,9 +477,9 @@ export function App() {
                   borderColor: 'var(--border-subtle)',
                 }}
               >
-                <div className="grid lg:grid-cols-12 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                   {/* Left Metadata */}
-                  <div className="lg:col-span-4 space-y-2">
+                  <div className="min-w-0 lg:col-span-4 space-y-2">
                     <div className="font-mono-code text-xs" style={{ color: 'var(--accent-primary)' }}>
                       {exp.dates}
                     </div>
@@ -514,7 +514,7 @@ export function App() {
                   </div>
 
                   {/* Right Details */}
-                  <div className="lg:col-span-8 space-y-4">
+                  <div className="min-w-0 lg:col-span-8 space-y-4">
                     <ul className="space-y-2.5">
                       {exp.highlights.map((h, i) => (
                         <li
@@ -554,10 +554,10 @@ export function App() {
 
         {/* ================= EDUCATION & CERTIFICATIONS ================= */}
         <section id="education" className="scroll-mt-24 pb-28">
-          <div className="grid lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Education Card */}
             <div
-              className="lg:col-span-6 rounded-2xl border p-6 sm:p-7 flex flex-col justify-between gap-6"
+              className="min-w-0 lg:col-span-6 rounded-2xl border p-5 sm:p-7 flex flex-col justify-between gap-6"
               style={{
                 backgroundColor: 'var(--bg-card)',
                 borderColor: 'var(--border-subtle)',
@@ -585,24 +585,24 @@ export function App() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div
-                    className="rounded-xl border p-4"
+                    className="min-w-0 rounded-xl border p-3.5 sm:p-4"
                     style={{ backgroundColor: 'rgba(255,255,255,0.02)', borderColor: 'var(--border-subtle)' }}
                   >
                     <div className="text-xs" style={{ color: 'var(--text-subtle)' }}>
                       Academic GPA
                     </div>
-                    <div className="font-display text-2xl font-bold mt-1" style={{ color: 'var(--text-primary)' }}>
+                    <div className="font-display text-xl sm:text-2xl font-bold mt-1 whitespace-nowrap tabular-nums" style={{ color: 'var(--text-primary)' }}>
                       {PROFILE.gpa}
                     </div>
                   </div>
                   <div
-                    className="rounded-xl border p-4"
+                    className="min-w-0 rounded-xl border p-3.5 sm:p-4"
                     style={{ backgroundColor: 'rgba(255,255,255,0.02)', borderColor: 'var(--border-subtle)' }}
                   >
                     <div className="text-xs" style={{ color: 'var(--text-subtle)' }}>
                       Social GPA
                     </div>
-                    <div className="font-display text-2xl font-bold mt-1" style={{ color: 'var(--accent-green)' }}>
+                    <div className="font-display text-xl sm:text-2xl font-bold mt-1 whitespace-nowrap tabular-nums" style={{ color: 'var(--accent-green)' }}>
                       {PROFILE.socialGpa}
                     </div>
                   </div>
@@ -641,7 +641,7 @@ export function App() {
 
             {/* Certifications Card */}
             <div
-              className="lg:col-span-6 rounded-2xl border p-6 sm:p-7 space-y-5"
+              className="min-w-0 lg:col-span-6 rounded-2xl border p-5 sm:p-7 space-y-5"
               style={{
                 backgroundColor: 'var(--bg-card)',
                 borderColor: 'var(--border-subtle)',
@@ -730,9 +730,9 @@ export function App() {
             </h2>
           </div>
 
-          <div className="grid lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left: Personal Narrative + Currently Learning */}
-            <div className="lg:col-span-5 space-y-6">
+            <div className="min-w-0 lg:col-span-5 space-y-6">
               <div className="space-y-4 text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                 {PROFILE.aboutParagraphs.map((p, i) => (
                   <p key={i}>{p}</p>
@@ -769,7 +769,7 @@ export function App() {
             </div>
 
             {/* Right: Clean Skill Bento */}
-            <div className="lg:col-span-7 grid sm:grid-cols-2 gap-4">
+            <div className="min-w-0 lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {PROFILE.skillGroups
                 .filter((g) => g.key !== 'currentlyLearning')
                 .map((group) => (
@@ -919,6 +919,9 @@ export function App() {
       {/* ================= EXPANDABLE TERMINAL MODAL ================= */}
       {terminalModalOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Interactive Terminal"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-md"
           onClick={() => setTerminalModalOpen(false)}
         >
