@@ -21,7 +21,7 @@ import { Navbar } from './components/Navbar';
 import { HeroTerminal, HeroTerminalHandle } from './components/HeroTerminal';
 import { CommandMenu } from './components/CommandMenu';
 import { GitHubProjectsGrid } from './components/GitHubProjectsGrid';
-import { AsciiPortraitCard } from './components/AsciiPortraitCard';
+import { PortraitCard } from './components/PortraitCard';
 
 const THEME_STORAGE_KEY = 'adilzhandev-minimal-theme';
 const LANG_STORAGE_KEY = 'adilzhandev-lang';
@@ -776,9 +776,9 @@ export function App() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left: ASCII Portrait + Personal Narrative + Currently Learning */}
+            {/* Left: Studio Portrait Photo */}
             <div className="min-w-0 lg:col-span-5 space-y-6">
-              <AsciiPortraitCard theme={theme} lang={lang} />
+              <PortraitCard lang={lang} />
             </div>
 
             {/* Right: Bio + Currently Learning + Clean Skill Bento */}

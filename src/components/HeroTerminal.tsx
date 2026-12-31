@@ -2,12 +2,6 @@ import React, { useState, useRef, useEffect, useImperativeHandle, forwardRef } f
 import { Maximize2, Minimize2, RotateCcw, Sparkles, Copy, Check } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { GITHUB_REPOS } from '../data/githubRepos';
-import {
-  ASCII_PORTRAIT_DARK,
-  ASCII_PORTRAIT_LIGHT,
-  ASCII_MINI_DARK,
-  ASCII_MINI_LIGHT,
-} from '../data/asciiPortrait';
 import { THEMES, THEME_ORDER, ThemeId, resolveThemeId } from '../data/themes';
 import { Lang, LANG_META, UI, t, resolveLang } from '../data/i18n';
 import {
@@ -63,9 +57,6 @@ const ALL_COMMANDS = [
   'links',
   'facts',
   'hobbies',
-  'portrait',
-  'photo',
-  'ascii',
   'api',
   'curl',
   'spring',
@@ -869,33 +860,27 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         return;
       }
 
-      if (cmd === 'portrait' || cmd === 'photo' || cmd === 'ascii' || cmd === 'avatar') {
-        const lines = THEMES[theme].isLight ? ASCII_PORTRAIT_LIGHT : ASCII_PORTRAIT_DARK;
-        pushEntry(
-          trimmed,
-          <div className="py-1 overflow-hidden">
-            <pre
-              className="m-0 whitespace-pre text-[3.6px] sm:text-[4.7px] leading-[1.06]"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {lines.join('\n')}
-            </pre>
-          </div>
-        );
-        return;
-      }
-
       if (cmd === 'neofetch' || cmd === 'fastfetch') {
-        const mini = THEMES[theme].isLight ? ASCII_MINI_LIGHT : ASCII_MINI_DARK;
         pushEntry(
           trimmed,
           <div className="flex gap-4 items-center text-xs py-1">
-            <pre
-              className="m-0 whitespace-pre text-[5.5px] sm:text-[6.5px] leading-[1.06] shrink-0 hidden sm:block"
-              style={{ color: 'var(--accent-primary)' }}
+            <div
+              className="hidden sm:flex flex-col items-center justify-center w-24 h-24 rounded-xl border shrink-0 select-none"
+              style={{
+                backgroundColor: 'var(--bg-subtle-surface)',
+                borderColor: 'var(--border-accent)',
+              }}
             >
-              {mini.join('\n')}
-            </pre>
+              <span className="font-display text-xl font-extrabold" style={{ color: 'var(--accent-primary)' }}>
+                AK
+              </span>
+              <span className="text-[10px] mt-0.5" style={{ color: 'var(--accent-secondary)' }}>
+                JAVA 17
+              </span>
+              <span className="text-[9px] mt-0.5" style={{ color: 'var(--text-subtle)' }}>
+                AITU · SE
+              </span>
+            </div>
             <div className="space-y-0.5 min-w-0">
               <div className="font-semibold" style={{ color: 'var(--accent-primary)' }}>
                 adilzhan@aitu

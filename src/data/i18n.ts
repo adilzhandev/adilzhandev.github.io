@@ -193,7 +193,6 @@ export const UI = {
       { cmd: 'certs', desc: { en: 'Cisco Linux Essentials & HackAlem AI badges', ru: 'Сертификаты Cisco Linux и HackAlem AI', kk: 'Cisco Linux және HackAlem AI сертификаттары' } },
       { cmd: 'contact', desc: { en: 'LinkedIn, GitHub & internship availability', ru: 'LinkedIn, GitHub и статус поиска стажировки', kk: 'LinkedIn, GitHub және тағылымдама мәртебесі' } },
       { cmd: 'facts', desc: { en: 'Chess, basketball, olympiad math & life', ru: 'Личные факты: шахматы, баскетбол, олимпиады', kk: 'Жеке фактілер: шахмат, баскетбол, олимпиада' } },
-      { cmd: 'portrait', desc: { en: 'Render my full ASCII portrait right here', ru: 'Показать мой ASCII-портрет прямо в терминале', kk: 'Менің ASCII-портретімді терминалда көрсету' } },
     ],
     helpBackend: [
       { cmd: 'api', desc: { en: 'HTTP 200 JSON profile response (curl api/me)', ru: 'Ответ REST API в JSON (curl api/me)', kk: 'REST API JSON жауабы (curl api/me)' } },
