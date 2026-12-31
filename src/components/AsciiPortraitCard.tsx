@@ -65,7 +65,7 @@ export const AsciiPortraitCard: React.FC<AsciiPortraitCardProps> = ({ theme, lan
             adilzhan.ascii
           </span>
           <span className="hidden sm:inline" style={{ color: 'var(--text-subtle)' }}>
-            · 86×64
+            · 104×77
           </span>
         </div>
 
@@ -104,7 +104,7 @@ export const AsciiPortraitCard: React.FC<AsciiPortraitCardProps> = ({ theme, lan
       >
         <pre
           aria-label="ASCII portrait of Adilzhan Kuandykov"
-          className={`font-mono-code m-0 whitespace-pre text-[5.2px] sm:text-[6.6px] lg:text-[6px] leading-[1.06] tracking-normal ${
+          className={`font-mono-code m-0 whitespace-pre text-[4.1px] sm:text-[5.4px] lg:text-[4.9px] leading-[1.06] tracking-normal ${
             gradientTint ? 'bg-clip-text text-transparent' : ''
           }`}
           style={

@@ -875,7 +875,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           trimmed,
           <div className="py-1 overflow-hidden">
             <pre
-              className="m-0 whitespace-pre text-[4.4px] sm:text-[5.5px] leading-[1.06]"
+              className="m-0 whitespace-pre text-[3.6px] sm:text-[4.7px] leading-[1.06]"
               style={{ color: 'var(--text-primary)' }}
             >
               {lines.join('\n')}
@@ -891,7 +891,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           trimmed,
           <div className="flex gap-4 items-center text-xs py-1">
             <pre
-              className="m-0 whitespace-pre text-[6px] sm:text-[7px] leading-[1.08] shrink-0 hidden sm:block"
+              className="m-0 whitespace-pre text-[5.5px] sm:text-[6.5px] leading-[1.06] shrink-0 hidden sm:block"
               style={{ color: 'var(--accent-primary)' }}
             >
               {mini.join('\n')}
