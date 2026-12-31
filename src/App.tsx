@@ -102,32 +102,46 @@ export function App() {
     }
   }, [lang]);
 
-  // Track active nav section while scrolling
+  // Track active nav section accurately regardless of section height (works even for tall Projects archive)
   useEffect(() => {
     const ids = ['projects', 'experience', 'about', 'contact'];
-    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    if (!els.length) return;
+    let rafId: number | null = null;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) {
-          setActiveSection(visible[0].target.id);
+    const updateActive = () => {
+      rafId = null;
+      if (window.scrollY < 260) {
+        setActiveSection(null);
+        return;
+      }
+      // If scrolled near the very bottom, highlight Contact
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      if (nearBottom) {
+        setActiveSection('contact');
+        return;
+      }
+      const triggerY = 180;
+      let current: string | null = null;
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          current = id;
         }
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.2, 0.4] }
-    );
-    els.forEach((el) => observer.observe(el));
-
-    const onScrollTop = () => {
-      if (window.scrollY < 260) setActiveSection(null);
+      }
+      setActiveSection(current);
     };
-    window.addEventListener('scroll', onScrollTop, { passive: true });
+
+    const onScroll = () => {
+      if (rafId === null) rafId = requestAnimationFrame(updateActive);
+    };
+
+    updateActive();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', onScrollTop);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, []);
 
