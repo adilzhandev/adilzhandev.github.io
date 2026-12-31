@@ -199,8 +199,8 @@ export function App() {
                   <>
                     <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
                       {PROFILE.university}
-                    </span>{' '}
-                    {t(UI.hero.subtitleBeforeUni, lang)}
+                    </span>
+                    -де {t(UI.hero.subtitleBeforeUni, lang)}
                     {t(UI.hero.subtitleAfterUni, lang)}
                   </>
                 ) : (

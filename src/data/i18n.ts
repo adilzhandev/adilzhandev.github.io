@@ -60,7 +60,7 @@ export const UI = {
     subtitleBeforeUni: {
       en: '2nd-year Software Engineering student at',
       ru: 'Студент 2 курса Software Engineering в',
-      kk: 'Software Engineering мамандығының 2-курс студентімін,',
+      kk: 'Software Engineering мамандығының 2-курс студентімін',
     },
     subtitleAfterUni: {
       en: '. I build clean Java 17 backends, benchmark algorithms from scratch, and ship well-tested code.',
