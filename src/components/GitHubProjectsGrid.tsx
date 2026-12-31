@@ -10,13 +10,19 @@ import {
 import {
   GITHUB_REPOS,
   REPO_CATEGORIES,
+  REPO_CATEGORY_LABELS,
   LANGUAGE_COLORS,
   RepoCategory,
 } from '../data/githubRepos';
+import { Lang, UI, t } from '../data/i18n';
 
 const INITIAL_VISIBLE = 9;
 
-export const GitHubProjectsGrid: React.FC = () => {
+interface GitHubProjectsGridProps {
+  lang: Lang;
+}
+
+export const GitHubProjectsGrid: React.FC<GitHubProjectsGridProps> = ({ lang }) => {
   const [activeCategory, setActiveCategory] = useState<'All' | RepoCategory>('All');
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState(false);
@@ -37,13 +43,15 @@ export const GitHubProjectsGrid: React.FC = () => {
       if (!q) return true;
       return (
         repo.name.toLowerCase().includes(q) ||
-        repo.title.toLowerCase().includes(q) ||
-        repo.description.toLowerCase().includes(q) ||
+        repo.title.en.toLowerCase().includes(q) ||
+        repo.title.ru.toLowerCase().includes(q) ||
+        repo.title.kk.toLowerCase().includes(q) ||
+        repo.description[lang].toLowerCase().includes(q) ||
         repo.language.toLowerCase().includes(q) ||
         repo.category.toLowerCase().includes(q)
       );
     });
-  }, [activeCategory, query]);
+  }, [activeCategory, query, lang]);
 
   const shouldCollapse = activeCategory === 'All' && !query.trim() && !expanded;
   const visibleRepos = shouldCollapse ? filtered.slice(0, INITIAL_VISIBLE) : filtered;
@@ -59,10 +67,10 @@ export const GitHubProjectsGrid: React.FC = () => {
             style={{ color: 'var(--accent-secondary)' }}
           >
             <FolderGit2 className="w-3.5 h-3.5" />
-            <span>Open-Source Archive · {GITHUB_REPOS.length} Public Repositories</span>
+            <span>{t(UI.projects.archiveBadge, lang)}</span>
           </div>
           <h3 className="font-display text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            All GitHub Projects
+            {t(UI.projects.archiveHeading, lang)}
           </h3>
         </div>
 
@@ -79,8 +87,8 @@ export const GitHubProjectsGrid: React.FC = () => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter by repo, Java, Go..."
-            aria-label="Filter GitHub repositories"
+            placeholder={t(UI.projects.filterPlaceholder, lang)}
+            aria-label={t(UI.projects.filterPlaceholder, lang)}
             className="w-full bg-transparent outline-none text-xs sm:text-sm"
             style={{ color: 'var(--text-primary)' }}
           />
@@ -90,7 +98,7 @@ export const GitHubProjectsGrid: React.FC = () => {
               className="text-[11px] font-mono-code cursor-pointer hover:underline"
               style={{ color: 'var(--text-subtle)' }}
             >
-              clear
+              {t(UI.projects.clear, lang)}
             </button>
           )}
         </div>
@@ -116,7 +124,7 @@ export const GitHubProjectsGrid: React.FC = () => {
                 color: active ? 'var(--text-primary)' : 'var(--text-muted)',
               }}
             >
-              <span>{cat}</span>
+              <span>{t(REPO_CATEGORY_LABELS[cat], lang)}</span>
               <span
                 className="font-mono-code text-[10px] px-1.5 py-0.5 rounded-full"
                 style={{
@@ -141,7 +149,7 @@ export const GitHubProjectsGrid: React.FC = () => {
             color: 'var(--text-muted)',
           }}
         >
-          No public repositories matched &quot;{query}&quot;.
+          {t(UI.projects.noMatches, lang)} &quot;{query}&quot;
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -173,11 +181,11 @@ export const GitHubProjectsGrid: React.FC = () => {
                         color: 'var(--accent-primary)',
                       }}
                     >
-                      {repo.highlight}
+                      {t(repo.highlight, lang)}
                     </span>
                   ) : (
                     <span className="font-mono-code text-[10px] truncate" style={{ color: 'var(--text-subtle)' }}>
-                      {repo.category}
+                      {t(REPO_CATEGORY_LABELS[repo.category], lang)}
                     </span>
                   )}
                 </div>
@@ -186,9 +194,9 @@ export const GitHubProjectsGrid: React.FC = () => {
                   <h4
                     className="font-display text-base font-bold tracking-tight truncate"
                     style={{ color: 'var(--text-primary)' }}
-                    title={repo.title}
+                    title={t(repo.title, lang)}
                   >
-                    {repo.title}
+                    {t(repo.title, lang)}
                   </h4>
                   <div
                     className="font-mono-code text-[11px] truncate mt-0.5"
@@ -199,7 +207,7 @@ export const GitHubProjectsGrid: React.FC = () => {
                 </div>
 
                 <p className="text-xs leading-relaxed line-clamp-3" style={{ color: 'var(--text-muted)' }}>
-                  {repo.description}
+                  {t(repo.description, lang)}
                 </p>
               </div>
 
@@ -215,7 +223,7 @@ export const GitHubProjectsGrid: React.FC = () => {
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   <Github className="w-3.5 h-3.5" />
-                  Code
+                  {t(UI.projects.code, lang)}
                 </a>
 
                 {repo.liveUrl && (
@@ -230,7 +238,7 @@ export const GitHubProjectsGrid: React.FC = () => {
                       color: 'var(--accent-green)',
                     }}
                   >
-                    Live Demo
+                    {t(UI.projects.liveDemo, lang)}
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
@@ -254,12 +262,12 @@ export const GitHubProjectsGrid: React.FC = () => {
           >
             {hasMore ? (
               <>
-                Show all {filtered.length} GitHub repositories
+                {t(UI.projects.showAllPrefix, lang)} {filtered.length} {t(UI.projects.showAllSuffix, lang)}
                 <ChevronDown className="w-4 h-4" />
               </>
             ) : (
               <>
-                Show fewer repositories
+                {t(UI.projects.showFewer, lang)}
                 <ChevronUp className="w-4 h-4" />
               </>
             )}

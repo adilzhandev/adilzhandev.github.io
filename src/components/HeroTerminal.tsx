@@ -3,6 +3,7 @@ import { Maximize2, Minimize2, RotateCcw, Sparkles } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { GITHUB_REPOS } from '../data/githubRepos';
 import { THEMES, THEME_ORDER, ThemeId, resolveThemeId } from '../data/themes';
+import { Lang, LANG_META, UI, t, resolveLang } from '../data/i18n';
 import {
   VfsDir,
   VIRTUAL_FILES,
@@ -19,6 +20,8 @@ export interface HeroTerminalHandle {
 }
 
 interface HeroTerminalProps {
+  lang: Lang;
+  onLangChange: (lang: Lang) => void;
   theme: ThemeId;
   onThemeChange: (theme: ThemeId) => void;
   onNavigateSection: (sectionId: string) => void;
@@ -31,6 +34,7 @@ interface HistoryEntry {
   id: number;
   cwd: VfsDir;
   command?: string;
+  isWelcome?: boolean;
   output: React.ReactNode;
 }
 
@@ -50,6 +54,7 @@ const ALL_COMMANDS = [
   'grep',
   'repos',
   'gh',
+  'lang',
   'projects',
   'experience',
   'education',
@@ -109,25 +114,26 @@ __/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y___________|__
   \\_/      \\O=====O=====O=====O_/      \\_/
 `;
 
-function createWelcomeEntry(): HistoryEntry {
+function createWelcomeEntry(lang: Lang): HistoryEntry {
   return {
     id: 1,
     cwd: '',
+    isWelcome: true,
     command: 'whoami --status',
     output: (
       <div className="space-y-1.5 text-xs leading-relaxed">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-            {PROFILE.fullName}
+            {t(UI.hero.fullName, lang)}
           </span>
           <span style={{ color: 'var(--text-subtle)' }}>·</span>
-          <span style={{ color: 'var(--accent-primary)' }}>{PROFILE.role}</span>
+          <span style={{ color: 'var(--accent-primary)' }}>{t(PROFILE.role, lang)}</span>
         </div>
         <div style={{ color: 'var(--text-muted)' }}>
-          Java 17 · Spring Boot · SQL · JUnit 5 · Linux · {PROFILE.universityShort} (2nd yr)
+          Java 17 · Spring Boot · SQL · JUnit 5 · Linux · {PROFILE.universityShort} ({t(PROFILE.yearLabel, lang)})
         </div>
         <div style={{ color: 'var(--text-subtle)' }}>
-          Interactive shell ready — click a pill below or type{' '}
+          {t(UI.terminal.readyHintBefore, lang)}{' '}
           <span style={{ color: 'var(--accent-green)' }}>help</span>.
         </div>
       </div>
@@ -138,6 +144,8 @@ function createWelcomeEntry(): HistoryEntry {
 export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
   (
     {
+      lang,
+      onLangChange,
       theme,
       onThemeChange,
       onNavigateSection,
@@ -154,7 +162,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
     const [runningAsync, setRunningAsync] = useState(false);
     const [vimTrapOpen, setVimTrapOpen] = useState(false);
     const [vimCmd, setVimCmd] = useState('');
-    const [entries, setEntries] = useState<HistoryEntry[]>([createWelcomeEntry()]);
+    const [entries, setEntries] = useState<HistoryEntry[]>(() => [createWelcomeEntry(lang)]);
 
     const nextIdRef = useRef(2);
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -162,6 +170,13 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
     const vimInputRef = useRef<HTMLInputElement>(null);
 
     const promptPath = cwd ? `~/${cwd}` : '~';
+
+    // Keep the welcome block dynamically translated when user toggles EN/RU/KZ
+    useEffect(() => {
+      setEntries((prev) =>
+        prev.map((entry) => (entry.isWelcome ? createWelcomeEntry(lang) : entry))
+      );
+    }, [lang]);
 
     useEffect(() => {
       requestAnimationFrame(() => {
@@ -197,9 +212,10 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         { text: '[INFO] --- surefire:3.2.5:test @ adilzhandev ---', color: 'var(--accent-secondary)' },
         { text: '✓ GraphAlgorithmsSuiteTest     104/104 passed  (0.84s · 100k-node DAG)', color: 'var(--accent-green)' },
         { text: '✓ CustomCollectionsTest         30/30  passed  (0.31s · JOL memory)', color: 'var(--accent-green)' },
+        { text: '✓ EditDistanceKmpTest           14/14  passed  (0.11s · DP & KMP)', color: 'var(--accent-green)' },
         { text: '✓ SchoolManagementPatterns      13/13  suites  (0.19s · 6 GoF patterns)', color: 'var(--accent-green)' },
         { text: '✓ A1qaAutomationAudit           95% bugs found (100% Critical & Major)', color: 'var(--accent-primary)' },
-        { text: 'BUILD SUCCESS — 147+ tests green · Java 17 · Open to internships', color: 'var(--accent-green)', bold: true },
+        { text: 'BUILD SUCCESS — 161+ tests green · Java 17 · Open to internships', color: 'var(--accent-green)', bold: true },
       ];
 
       const renderSlice = (count: number) => (
@@ -225,7 +241,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           clearInterval(timer);
           setRunningAsync(false);
         }
-      }, 150);
+      }, 140);
     };
 
     const executeCommand = (rawInput: string) => {
@@ -250,23 +266,45 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         pushEntry(
           trimmed,
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs py-0.5">
-            {[
-              ['mvn test', 'Run animated JUnit 5 suite'],
-              ['repos [java|go|web]', 'Browse all 27 public GitHub repos'],
-              ['git log', 'Career & AITU commit graph'],
-              ['java Adilzhan.java', 'Execute bio class'],
-              ['neofetch', 'Developer spec card'],
-              ['ls / cd / cat / tree', 'Explore virtual files'],
-              ['theme <name>', 'Switch color theme'],
-              ['sudo hire-me / sl / vim', 'Easter eggs'],
-            ].map(([c, d]) => (
-              <div key={c} className="flex items-baseline gap-2">
+            {UI.terminal.helpCommands.map((item) => (
+              <div key={item.cmd} className="flex items-baseline gap-2">
                 <span className="font-medium shrink-0" style={{ color: 'var(--accent-primary)' }}>
-                  {c}
+                  {item.cmd}
                 </span>
-                <span style={{ color: 'var(--text-subtle)' }}>— {d}</span>
+                <span style={{ color: 'var(--text-subtle)' }}>— {t(item.desc, lang)}</span>
               </div>
             ))}
+          </div>
+        );
+        return;
+      }
+
+      if (cmd === 'lang' || cmd === 'language') {
+        if (!rest) {
+          pushEntry(
+            trimmed,
+            <div className="text-xs" style={{ color: 'var(--accent-amber)' }}>
+              {t(UI.terminal.langUsage, lang)}
+            </div>
+          );
+          return;
+        }
+        const resolved = resolveLang(rest);
+        if (!resolved) {
+          pushEntry(
+            trimmed,
+            <div className="text-xs" style={{ color: 'var(--accent-rose)' }}>
+              {t(UI.terminal.langUsage, lang)}
+            </div>
+          );
+          return;
+        }
+        onLangChange(resolved);
+        pushEntry(
+          trimmed,
+          <div className="text-xs" style={{ color: 'var(--accent-green)' }}>
+            {t(UI.terminal.langSwitched, resolved)}{' '}
+            <span className="font-semibold">{LANG_META[resolved].nativeName}</span>.
           </div>
         );
         return;
@@ -279,7 +317,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           pushEntry(
             trimmed,
             <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              Try <span style={{ color: 'var(--accent-green)' }}>mvn test</span>.
+              mvn <span style={{ color: 'var(--accent-green)' }}>test</span>
             </div>
           );
         }
@@ -292,14 +330,12 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           <div className="space-y-1 text-xs">
             <div style={{ color: 'var(--text-subtle)' }}>openjdk 17.0.12 LTS · Adilzhan.main()</div>
             <div style={{ color: 'var(--accent-green)' }}>
-              → {PROFILE.fullName} — {PROFILE.role} @ {PROFILE.universityShort}
+              → {t(UI.hero.fullName, lang)} — {t(PROFILE.role, lang)} @ {PROFILE.universityShort}
             </div>
             <div style={{ color: 'var(--text-secondary)' }}>
-              → Learning: {PROFILE.currentlyLearning.join(', ')}
+              → {t(UI.about.currentlyLearning, lang)}: {PROFILE.currentlyLearning.join(', ')}
             </div>
-            <div style={{ color: 'var(--accent-secondary)' }}>
-              → {PROFILE.links.github}
-            </div>
+            <div style={{ color: 'var(--accent-secondary)' }}>{PROFILE.links.github}</div>
           </div>
         );
         return;
@@ -324,8 +360,12 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
                 adilzhan@aitu
               </div>
               <div>
+                <span style={{ color: 'var(--text-subtle)' }}>Name: </span>
+                <span>{t(UI.hero.fullName, lang)}</span>
+              </div>
+              <div>
                 <span style={{ color: 'var(--text-subtle)' }}>Role: </span>
-                <span>{PROFILE.role}</span>
+                <span>{t(PROFILE.role, lang)}</span>
               </div>
               <div>
                 <span style={{ color: 'var(--text-subtle)' }}>Uni: </span>
@@ -333,15 +373,15 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
               </div>
               <div>
                 <span style={{ color: 'var(--text-subtle)' }}>Stack: </span>
-                <span>Java 17 · Spring Boot · SQL · JUnit 5 · Linux</span>
+                <span>Java 17 · Spring Boot · Go · SQL · JUnit 5 · Linux</span>
               </div>
               <div>
                 <span style={{ color: 'var(--text-subtle)' }}>Now: </span>
                 <span style={{ color: 'var(--accent-green)' }}>{PROFILE.currentlyLearning.join(' · ')}</span>
               </div>
               <div>
-                <span style={{ color: 'var(--text-subtle)' }}>Theme: </span>
-                <span>{THEMES[theme].name}</span>
+                <span style={{ color: 'var(--text-subtle)' }}>Lang: </span>
+                <span>{LANG_META[lang].nativeName} · {THEMES[theme].name}</span>
               </div>
             </div>
           </div>
@@ -363,9 +403,9 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
                       {c.hash}
                     </span>
                     <span className="mr-2" style={{ color: 'var(--text-subtle)' }}>
-                      [{c.date}]
+                      [{t(c.date, lang)}]
                     </span>
-                    <span style={{ color: 'var(--text-primary)' }}>{c.message}</span>
+                    <span style={{ color: 'var(--text-primary)' }}>{t(c.message, lang)}</span>
                   </div>
                 </div>
               ))}
@@ -381,10 +421,10 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
                 On branch <span style={{ color: 'var(--accent-secondary)' }}>main</span>
               </div>
               <div style={{ color: 'var(--accent-green)' }}>
-                openToWork = true ({PROFILE.workPreference})
+                openToWork = true ({t(PROFILE.workPreference, lang)})
               </div>
               <div style={{ color: 'var(--text-muted)' }}>
-                Learning: {PROFILE.currentlyLearning.join(', ')}
+                {t(UI.about.currentlyLearning, lang)}: {PROFILE.currentlyLearning.join(', ')}
               </div>
             </div>
           );
@@ -393,8 +433,8 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         pushEntry(
           trimmed,
           <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-            Try <span style={{ color: 'var(--accent-primary)' }}>git log</span> or{' '}
-            <span style={{ color: 'var(--accent-primary)' }}>git status</span>.
+            git <span style={{ color: 'var(--accent-primary)' }}>log</span> |{' '}
+            <span style={{ color: 'var(--accent-primary)' }}>status</span>
           </div>
         );
         return;
@@ -458,7 +498,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           pushEntry(
             trimmed,
             <div className="text-xs" style={{ color: 'var(--accent-rose)' }}>
-              cd: no such directory: {rest} (try: src, projects, or ..)
+              cd: no such directory: {rest} (src, projects, ..)
             </div>
           );
         }
@@ -480,7 +520,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           pushEntry(
             trimmed,
             <div className="text-xs" style={{ color: 'var(--accent-amber)' }}>
-              Usage: cat &lt;file&gt; (e.g. cat src/Adilzhan.java, cat src/Skills.json)
+              cat &lt;file&gt; (README.md, src/Adilzhan.java, src/Skills.json)
             </div>
           );
           return;
@@ -490,7 +530,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           pushEntry(
             trimmed,
             <div className="text-xs" style={{ color: 'var(--accent-rose)' }}>
-              cat: {rest}: No such file (try `tree`)
+              cat: {rest}: No such file (tree)
             </div>
           );
           return;
@@ -498,7 +538,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         pushEntry(
           trimmed,
           <pre className="text-xs whitespace-pre-wrap leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            {getPlaintextFileContent(fileId)}
+            {getPlaintextFileContent(fileId, lang)}
           </pre>
         );
         return;
@@ -509,7 +549,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           pushEntry(
             trimmed,
             <div className="text-xs" style={{ color: 'var(--accent-amber)' }}>
-              Usage: grep &lt;keyword&gt; (e.g. grep JUnit, grep Spring)
+              grep &lt;keyword&gt; (JUnit, Spring, a1qa)
             </div>
           );
           return;
@@ -517,7 +557,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         const needle = rest.toLowerCase();
         const matches: { file: string; line: string }[] = [];
         for (const f of VIRTUAL_FILES) {
-          for (const line of getPlaintextFileContent(f.id).split('\n')) {
+          for (const line of getPlaintextFileContent(f.id, lang).split('\n')) {
             if (line.toLowerCase().includes(needle)) {
               matches.push({ file: f.id, line: line.trim() });
               if (matches.length >= 8) break;
@@ -529,7 +569,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           trimmed,
           matches.length === 0 ? (
             <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              No matches for &quot;{rest}&quot;.
+              0 matches: &quot;{rest}&quot;
             </div>
           ) : (
             <div className="space-y-1 text-xs">
@@ -552,12 +592,9 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           trimmed,
           <div className="space-y-1 text-xs leading-relaxed">
             <div className="font-semibold" style={{ color: 'var(--accent-amber)' }}>
-              ADILZHAN(1) — Java Backend Intern Candidate
+              ADILZHAN(1) — {t(PROFILE.role, lang)}
             </div>
-            <div style={{ color: 'var(--text-secondary)' }}>{PROFILE.aboutParagraphs[0]}</div>
-            <div style={{ color: 'var(--text-muted)' }}>
-              BUGS: Catches 95% of defects (100% Critical/Major) and writes 104+ JUnit tests.
-            </div>
+            <div style={{ color: 'var(--text-secondary)' }}>{t(PROFILE.aboutParagraphs[0], lang)}</div>
           </div>
         );
         return;
@@ -571,7 +608,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
             r.name.toLowerCase().includes(filterTerm) ||
             r.language.toLowerCase().includes(filterTerm) ||
             r.category.toLowerCase().includes(filterTerm) ||
-            r.description.toLowerCase().includes(filterTerm)
+            r.description[lang].toLowerCase().includes(filterTerm)
           );
         });
         const shown = matched.slice(0, 10);
@@ -579,12 +616,14 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           trimmed,
           matched.length === 0 ? (
             <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              No public repos matching &quot;{filterTerm}&quot;. Try `repos java`, `repos go`, or `repos web`.
+              {t(UI.projects.noMatches, lang)} &quot;{filterTerm}&quot;
             </div>
           ) : (
             <div className="space-y-1 text-xs py-0.5">
               <div style={{ color: 'var(--text-subtle)' }}>
-                Showing {shown.length} of {matched.length} public repos{filterTerm ? ` matching "${filterTerm}"` : ''}:
+                {t(UI.terminal.showingRepos, lang)} {shown.length} {t(UI.terminal.ofRepos, lang)}{' '}
+                {matched.length} {t(UI.terminal.publicRepos, lang)}
+                {filterTerm ? ` ("${filterTerm}")` : ''}:
               </div>
               {shown.map((r) => (
                 <div key={r.name} className="flex flex-wrap items-baseline gap-x-2">
@@ -613,7 +652,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
               ))}
               {matched.length > shown.length && (
                 <div style={{ color: 'var(--text-muted)' }}>
-                  ...and {matched.length - shown.length} more. Try `repos go`, `repos pattern`, or scroll to Projects.
+                  ...+{matched.length - shown.length} {t(UI.terminal.moreReposHint, lang)}
                 </div>
               )}
             </div>
@@ -622,15 +661,14 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         return;
       }
 
-      // Section navigation & info shortcuts
       const sectionMap: Record<string, { section: string; label: string }> = {
-        projects: { section: 'projects', label: 'Projects' },
-        experience: { section: 'experience', label: 'Experience' },
-        education: { section: 'education', label: 'Education & Certifications' },
-        certs: { section: 'education', label: 'Certifications' },
-        about: { section: 'about', label: 'About & Skills' },
-        skills: { section: 'about', label: 'Tech Stack' },
-        contact: { section: 'contact', label: 'Contact' },
+        projects: { section: 'projects', label: t(UI.nav.projects, lang) },
+        experience: { section: 'experience', label: t(UI.nav.experience, lang) },
+        education: { section: 'education', label: t(UI.education.label, lang) },
+        certs: { section: 'education', label: t(UI.education.certsLabel, lang) },
+        about: { section: 'about', label: t(UI.nav.about, lang) },
+        skills: { section: 'about', label: t(UI.about.heading, lang) },
+        contact: { section: 'contact', label: t(UI.nav.contact, lang) },
       };
 
       if (sectionMap[cmd]) {
@@ -639,7 +677,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         pushEntry(
           trimmed,
           <div className="text-xs" style={{ color: 'var(--accent-green)' }}>
-            → Jumped to <span className="font-semibold">{target.label}</span> section.
+            {t(UI.terminal.jumpedTo, lang)} <span className="font-semibold">{target.label}</span>
           </div>
         );
         return;
@@ -651,7 +689,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
             trimmed,
             <div className="space-y-1.5 text-xs">
               <div>
-                Active theme:{' '}
+                {t(UI.terminal.activeTheme, lang)}{' '}
                 <span className="font-semibold" style={{ color: 'var(--accent-primary)' }}>
                   {THEMES[theme].name}
                 </span>
@@ -684,7 +722,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           pushEntry(
             trimmed,
             <div className="text-xs" style={{ color: 'var(--accent-rose)' }}>
-              Unknown theme &apos;{rest}&apos;. Try: {THEME_ORDER.join(', ')}
+              {THEME_ORDER.join(', ')}
             </div>
           );
           return;
@@ -693,14 +731,20 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         pushEntry(
           trimmed,
           <div className="text-xs" style={{ color: 'var(--accent-green)' }}>
-            Switched palette to <span className="font-semibold">{THEMES[resolved].name}</span>.
+            {t(UI.terminal.themeSwitched, lang)}{' '}
+            <span className="font-semibold">{THEMES[resolved].name}</span>.
           </div>
         );
         return;
       }
 
       if (cmd === 'whoami') {
-        pushEntry(trimmed, <div className="text-xs">{PROFILE.handle} — {PROFILE.fullName} ({PROFILE.role})</div>);
+        pushEntry(
+          trimmed,
+          <div className="text-xs">
+            {PROFILE.handle} — {t(UI.hero.fullName, lang)} ({t(PROFILE.role, lang)})
+          </div>
+        );
         return;
       }
 
@@ -719,7 +763,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           trimmed,
           <div className="overflow-hidden py-1">
             <div className="text-[10px]" style={{ color: 'var(--accent-amber)' }}>
-              Choo choo! You meant `ls`, right?
+              {t(UI.terminal.trainMsg, lang)}
             </div>
             <pre className="text-[9px] leading-none animate-train whitespace-pre" style={{ color: 'var(--accent-peach)' }}>
               {STEAM_TRAIN}
@@ -735,7 +779,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         pushEntry(
           trimmed,
           <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-            Escaped Vim cleanly. Respect.
+            {t(UI.terminal.vimEscaped, lang)}
           </div>
         );
         return;
@@ -752,10 +796,10 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
             }}
           >
             <div className="font-semibold" style={{ color: 'var(--accent-green)' }}>
-              ✓ Access granted — Ready for a Java Backend Internship!
+              {t(UI.terminal.hireGranted, lang)}
             </div>
             <div style={{ color: 'var(--text-secondary)' }}>
-              {PROFILE.workPreference} · Java 17 · Spring Boot · SQL · JUnit 5
+              {t(PROFILE.workPreference, lang)} · Java 17 · Spring Boot · SQL · JUnit 5
             </div>
             <div className="flex flex-wrap gap-3 pt-0.5">
               <a
@@ -765,7 +809,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
                 className="underline font-medium"
                 style={{ color: 'var(--accent-secondary)' }}
               >
-                Message on LinkedIn →
+                {t(UI.contact.linkedinCta, lang)} →
               </a>
               <a
                 href={PROFILE.links.github}
@@ -789,7 +833,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           <div className="space-y-0.5 text-xs">
             <div style={{ color: 'var(--accent-rose)' }}>rm: attempting to wipe ~/portfolio...</div>
             <div className="font-semibold" style={{ color: 'var(--accent-amber)' }}>
-              [BLOCKED] Protected by 104 JUnit 5 tests &amp; Cisco Linux Essentials.
+              {t(UI.terminal.blockedRm, lang)}
             </div>
           </div>
         );
@@ -800,7 +844,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         pushEntry(
           trimmed,
           <div className="text-xs" style={{ color: 'var(--accent-rose)' }}>
-            Permission denied. (Hint: try `sudo hire-me`!)
+            {t(UI.terminal.sudoDenied, lang)}
           </div>
         );
         return;
@@ -810,10 +854,12 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
       pushEntry(
         trimmed,
         <div className="text-xs space-y-0.5">
-          <div style={{ color: 'var(--accent-rose)' }}>command not found: {cmd}</div>
+          <div style={{ color: 'var(--accent-rose)' }}>
+            {t(UI.terminal.notFound, lang)} {cmd}
+          </div>
           {suggestion ? (
             <div style={{ color: 'var(--text-muted)' }}>
-              Did you mean{' '}
+              {t(UI.terminal.didYouMean, lang)}{' '}
               <button
                 onClick={(ev) => {
                   ev.stopPropagation();
@@ -827,9 +873,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
               ?
             </div>
           ) : (
-            <div style={{ color: 'var(--text-muted)' }}>
-              Type <span style={{ color: 'var(--accent-green)' }}>help</span> to see available commands.
-            </div>
+            <div style={{ color: 'var(--text-muted)' }}>{t(UI.terminal.typeHelp, lang)}</div>
           )}
         </div>
       );
@@ -857,8 +901,13 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
       const cmd = tokens[0].toLowerCase();
       const partial = tokens[tokens.length - 1].toLowerCase();
       if (cmd === 'theme') {
-        const t = THEME_ORDER.find((id) => id.startsWith(partial));
-        if (t) setInput(`theme ${t}`);
+        const found = THEME_ORDER.find((id) => id.startsWith(partial));
+        if (found) setInput(`theme ${found}`);
+        return;
+      }
+      if (cmd === 'lang') {
+        const found = ['en', 'ru', 'kz'].find((id) => id.startsWith(partial));
+        if (found) setInput(`lang ${found}`);
         return;
       }
       const candidates = [
@@ -908,8 +957,8 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         setTimeout(() => inputRef.current?.focus(), 20);
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        const t = vimCmd.trim();
-        if (t === ':q' || t === ':q!' || t === ':wq' || t === ':x') {
+        const val = vimCmd.trim();
+        if (val === ':q' || val === ':q!' || val === ':wq' || val === ':x') {
           setVimTrapOpen(false);
           setTimeout(() => inputRef.current?.focus(), 20);
         } else {
@@ -953,10 +1002,10 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                setEntries([createWelcomeEntry()]);
+                setEntries([createWelcomeEntry(lang)]);
                 setCwd('');
               }}
-              title="Reset terminal"
+              title={t(UI.terminal.resetTitle, lang)}
               className="p-1.5 rounded-md hover:bg-white/5 transition-colors cursor-pointer"
               style={{ color: 'var(--text-subtle)' }}
             >
@@ -968,7 +1017,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
                   e.stopPropagation();
                   onToggleModal();
                 }}
-                title={isModal ? 'Close expanded terminal' : 'Expand terminal'}
+                title={isModal ? t(UI.terminal.closeTitle, lang) : t(UI.terminal.expandTitle, lang)}
                 className="p-1.5 rounded-md hover:bg-white/5 transition-colors cursor-pointer"
                 style={{ color: 'var(--text-subtle)' }}
               >
@@ -991,9 +1040,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
                   <div className="font-semibold" style={{ color: 'var(--accent-primary)' }}>
                     VIM — Vi IMproved
                   </div>
-                  <div style={{ color: 'var(--text-muted)' }}>
-                    Classic trap! Type <span style={{ color: 'var(--accent-amber)' }}>:q!</span> + Enter (or press Esc) to exit.
-                  </div>
+                  <div style={{ color: 'var(--text-muted)' }}>{t(UI.terminal.vimHint, lang)}</div>
                 </div>
                 <div style={{ color: 'var(--accent-secondary)' }}>~</div>
               </div>
@@ -1044,7 +1091,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
                   autoComplete="off"
                   autoCapitalize="off"
                   aria-label="Terminal command input"
-                  placeholder={runningAsync ? 'Running tests...' : 'try: mvn test, git log, help'}
+                  placeholder={runningAsync ? t(UI.terminal.runningTests, lang) : t(UI.terminal.placeholder, lang)}
                   className="flex-1 min-w-0 bg-transparent outline-none"
                   style={{ color: 'var(--text-primary)' }}
                 />

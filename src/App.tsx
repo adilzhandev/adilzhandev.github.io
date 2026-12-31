@@ -16,12 +16,14 @@ import {
 } from 'lucide-react';
 import { PROFILE } from './data/profile';
 import { THEMES, THEME_ORDER, ThemeId } from './data/themes';
+import { Lang, LANG_ORDER, UI, t } from './data/i18n';
 import { Navbar } from './components/Navbar';
 import { HeroTerminal, HeroTerminalHandle } from './components/HeroTerminal';
 import { CommandMenu } from './components/CommandMenu';
 import { GitHubProjectsGrid } from './components/GitHubProjectsGrid';
 
 const THEME_STORAGE_KEY = 'adilzhandev-minimal-theme';
+const LANG_STORAGE_KEY = 'adilzhandev-lang';
 
 function loadInitialTheme(): ThemeId {
   try {
@@ -33,8 +35,19 @@ function loadInitialTheme(): ThemeId {
   return 'obsidian';
 }
 
+function loadInitialLang(): Lang {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY) as Lang | null;
+    if (saved && LANG_ORDER.includes(saved)) return saved;
+  } catch {
+    // ignore
+  }
+  return 'en';
+}
+
 export function App() {
   const [theme, setTheme] = useState<ThemeId>(loadInitialTheme);
+  const [lang, setLang] = useState<Lang>(loadInitialLang);
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
   const [terminalModalOpen, setTerminalModalOpen] = useState(false);
   const [glitchActive, setGlitchActive] = useState(false);
@@ -51,6 +64,16 @@ export function App() {
       // ignore
     }
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('lang', lang);
+    document.title = t(UI.pageTitle, lang);
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      // ignore
+    }
+  }, [lang]);
 
   const handleNavigateSection = useCallback((sectionId: string) => {
     setTerminalModalOpen(false);
@@ -82,7 +105,6 @@ export function App() {
     setTimeout(() => setCopiedCert(null), 1800);
   };
 
-  // Global keyboard shortcuts: Ctrl+K (Command Menu), Ctrl+` (Terminal Modal), Esc
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -121,6 +143,8 @@ export function App() {
 
       {/* Sticky Glass Navbar */}
       <Navbar
+        lang={lang}
+        onLangChange={setLang}
         onOpenCommandMenu={() => setCommandMenuOpen(true)}
         onOpenTerminalModal={() => setTerminalModalOpen(true)}
       />
@@ -149,13 +173,13 @@ export function App() {
                   style={{ backgroundColor: 'var(--accent-green)' }}
                 />
               </span>
-              <span className="truncate">Open to Java Backend Internships · Astana / Remote</span>
+              <span className="truncate">{t(UI.hero.availability, lang)}</span>
             </div>
 
             {/* Display Heading */}
             <div className="space-y-4">
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight leading-[1.08]">
-                Hi, I&apos;m{' '}
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.3rem] font-extrabold tracking-tight leading-[1.08]">
+                {t(UI.hero.greetingPrefix, lang)}{' '}
                 <span
                   className="bg-clip-text text-transparent"
                   style={{
@@ -163,7 +187,7 @@ export function App() {
                       'linear-gradient(110deg, var(--text-primary) 20%, var(--accent-primary) 75%, var(--accent-secondary) 100%)',
                   }}
                 >
-                  Adilzhan Kuandykov
+                  {t(UI.hero.fullName, lang)}
                 </span>
                 .
               </h1>
@@ -171,11 +195,23 @@ export function App() {
                 className="text-base sm:text-lg leading-relaxed max-w-xl"
                 style={{ color: 'var(--text-muted)' }}
               >
-                2nd-year Software Engineering student at{' '}
-                <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
-                  Astana IT University
-                </span>
-                . I build clean Java 17 backends, benchmark algorithms from scratch, and ship well-tested code.
+                {lang === 'kk' ? (
+                  <>
+                    <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                      {PROFILE.university}
+                    </span>{' '}
+                    {t(UI.hero.subtitleBeforeUni, lang)}
+                    {t(UI.hero.subtitleAfterUni, lang)}
+                  </>
+                ) : (
+                  <>
+                    {t(UI.hero.subtitleBeforeUni, lang)}{' '}
+                    <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                      {PROFILE.university}
+                    </span>
+                    {t(UI.hero.subtitleAfterUni, lang)}
+                  </>
+                )}
               </p>
             </div>
 
@@ -189,7 +225,7 @@ export function App() {
                   color: 'var(--bg-page)',
                 }}
               >
-                View Projects
+                {t(UI.hero.viewProjects, lang)}
                 <ArrowDown className="w-4 h-4" />
               </a>
               <a
@@ -224,17 +260,17 @@ export function App() {
 
             {/* Subtle Proof Strip */}
             <div
-              className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 text-xs font-mono-code"
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 text-xs font-mono-code"
               style={{ color: 'var(--text-subtle)' }}
             >
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} />
-                {PROFILE.location}
+                {t(PROFILE.location, lang)}
               </span>
               <span>·</span>
-              <span>27 public repos</span>
+              <span>{t(UI.hero.proofRepos, lang)}</span>
               <span>·</span>
-              <span>95% bugs caught @ a1qa</span>
+              <span>{t(UI.hero.proofA1qa, lang)}</span>
             </div>
           </div>
 
@@ -251,6 +287,8 @@ export function App() {
             <div className="relative">
               <HeroTerminal
                 ref={heroTerminalRef}
+                lang={lang}
+                onLangChange={setLang}
                 theme={theme}
                 onThemeChange={setTheme}
                 onNavigateSection={handleNavigateSection}
@@ -266,8 +304,8 @@ export function App() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {PROFILE.heroMetrics.map((m) => (
               <div
-                key={m.label}
-                className="rounded-2xl border p-5 transition-colors hover:border-white/15"
+                key={m.value}
+                className="min-w-0 rounded-2xl border p-5 transition-colors hover:border-white/15"
                 style={{
                   backgroundColor: 'var(--bg-card)',
                   borderColor: 'var(--border-subtle)',
@@ -280,10 +318,10 @@ export function App() {
                   {m.value}
                 </div>
                 <div className="text-sm font-medium mt-1" style={{ color: 'var(--text-secondary)' }}>
-                  {m.label}
+                  {t(m.label, lang)}
                 </div>
                 <div className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--text-subtle)' }}>
-                  {m.detail}
+                  {t(m.detail, lang)}
                 </div>
               </div>
             ))}
@@ -298,13 +336,13 @@ export function App() {
                 className="font-mono-code text-xs uppercase tracking-widest"
                 style={{ color: 'var(--accent-primary)' }}
               >
-                01 / Projects
+                {t(UI.projects.eyebrow, lang)}
               </span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-                Selected Engineering Work
+                {t(UI.projects.heading, lang)}
               </h2>
               <p className="text-sm sm:text-base max-w-xl" style={{ color: 'var(--text-muted)' }}>
-                Algorithms, zero-dependency data structures, OOP architecture, and an AI hackathon product — all focused on clarity and testability.
+                {t(UI.projects.subtitle, lang)}
               </p>
             </div>
             <a
@@ -314,7 +352,7 @@ export function App() {
               className="inline-flex items-center gap-1.5 text-sm font-medium hover:underline shrink-0"
               style={{ color: 'var(--accent-secondary)' }}
             >
-              All repos on GitHub
+              {t(UI.projects.allReposLink, lang)}
               <ArrowUpRight className="w-4 h-4" />
             </a>
           </div>
@@ -340,10 +378,10 @@ export function App() {
                         color: project.isJavaMaven ? 'var(--accent-peach)' : 'var(--accent-secondary)',
                       }}
                     >
-                      {project.category}
+                      {t(project.category, lang)}
                     </span>
                     <span className="text-xs truncate min-w-0" style={{ color: 'var(--text-subtle)' }}>
-                      {project.context.split('·')[0].trim()}
+                      {t(project.context, lang)}
                     </span>
                   </div>
 
@@ -353,27 +391,27 @@ export function App() {
                       className="font-display text-xl font-bold tracking-tight"
                       style={{ color: 'var(--text-primary)' }}
                     >
-                      {project.name}
+                      {t(project.name, lang)}
                     </h3>
                     <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                      {project.description}
+                      {t(project.description, lang)}
                     </p>
                   </div>
 
                   {/* Metrics Row */}
                   <div className="flex flex-wrap gap-2">
-                    {project.metrics.map((m) => (
+                    {project.metrics.map((m, idx) => (
                       <div
-                        key={m.label}
+                        key={idx}
                         className="px-2.5 py-1 rounded-lg border text-xs"
                         style={{
                           backgroundColor: 'rgba(255,255,255,0.025)',
                           borderColor: 'var(--border-subtle)',
                         }}
                       >
-                        <span style={{ color: 'var(--text-subtle)' }}>{m.label}: </span>
+                        <span style={{ color: 'var(--text-subtle)' }}>{t(m.label, lang)}: </span>
                         <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
-                          {m.value}
+                          {t(m.value, lang)}
                         </span>
                       </div>
                     ))}
@@ -391,7 +429,7 @@ export function App() {
                           className="mt-1.5 w-1 h-1 rounded-full shrink-0"
                           style={{ backgroundColor: 'var(--accent-primary)' }}
                         />
-                        <span>{h}</span>
+                        <span>{t(h, lang)}</span>
                       </li>
                     ))}
                   </ul>
@@ -424,12 +462,12 @@ export function App() {
                         style={{ color: 'var(--text-primary)' }}
                       >
                         <Github className="w-4 h-4" />
-                        View Source
+                        {t(UI.projects.viewSource, lang)}
                         <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
                       </a>
                     ) : (
                       <span className="text-xs font-mono-code" style={{ color: 'var(--text-subtle)' }}>
-                        HackAlem AI Hackathon · Team Build
+                        {t(UI.projects.hackathonNote, lang)}
                       </span>
                     )}
 
@@ -444,7 +482,7 @@ export function App() {
                         }}
                       >
                         <Play className="w-3 h-3 fill-current" />
-                        Run mvn test
+                        {t(UI.projects.runMvn, lang)}
                       </button>
                     )}
                   </div>
@@ -454,7 +492,7 @@ export function App() {
           </div>
 
           {/* Filterable Archive of All 27 Public GitHub Repositories */}
-          <GitHubProjectsGrid />
+          <GitHubProjectsGrid lang={lang} />
         </section>
 
         {/* ================= EXPERIENCE ================= */}
@@ -464,10 +502,10 @@ export function App() {
               className="font-mono-code text-xs uppercase tracking-widest"
               style={{ color: 'var(--accent-primary)' }}
             >
-              02 / Experience
+              {t(UI.experience.eyebrow, lang)}
             </span>
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-              Where I&apos;ve Worked &amp; Trained
+              {t(UI.experience.heading, lang)}
             </h2>
           </div>
 
@@ -475,7 +513,7 @@ export function App() {
             {PROFILE.experience.map((exp) => (
               <div
                 key={exp.id}
-                className="rounded-2xl border p-6 sm:p-7 transition-colors hover:border-white/15"
+                className="rounded-2xl border p-5 sm:p-7 transition-colors hover:border-white/15"
                 style={{
                   backgroundColor: 'var(--bg-card)',
                   borderColor: 'var(--border-subtle)',
@@ -485,24 +523,24 @@ export function App() {
                   {/* Left Metadata */}
                   <div className="min-w-0 lg:col-span-4 space-y-2">
                     <div className="font-mono-code text-xs" style={{ color: 'var(--accent-primary)' }}>
-                      {exp.dates}
+                      {t(exp.dates, lang)}
                     </div>
                     <h3 className="font-display text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                      {exp.role}
+                      {t(exp.role, lang)}
                     </h3>
                     <div className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
                       {exp.company}{' '}
-                      <span style={{ color: 'var(--text-subtle)' }}>· {exp.type}</span>
+                      <span style={{ color: 'var(--text-subtle)' }}>· {t(exp.type, lang)}</span>
                     </div>
                     <div className="text-xs" style={{ color: 'var(--text-subtle)' }}>
-                      {exp.location}
+                      {t(exp.location, lang)}
                     </div>
 
                     {/* Key Metrics */}
                     <div className="flex flex-wrap gap-2 pt-2">
-                      {exp.metrics.map((m) => (
+                      {exp.metrics.map((m, idx) => (
                         <span
-                          key={m.label}
+                          key={idx}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs"
                           style={{
                             backgroundColor: 'rgba(52, 211, 153, 0.06)',
@@ -510,8 +548,8 @@ export function App() {
                             color: 'var(--accent-green)',
                           }}
                         >
-                          <span className="font-semibold">{m.value}</span>
-                          <span className="opacity-75 text-[11px]">{m.label}</span>
+                          <span className="font-semibold">{t(m.value, lang)}</span>
+                          <span className="opacity-75 text-[11px]">{t(m.label, lang)}</span>
                         </span>
                       ))}
                     </div>
@@ -530,7 +568,7 @@ export function App() {
                             className="mt-2 w-1.5 h-1.5 rounded-full shrink-0"
                             style={{ backgroundColor: 'var(--accent-primary)' }}
                           />
-                          <span>{h}</span>
+                          <span>{t(h, lang)}</span>
                         </li>
                       ))}
                     </ul>
@@ -568,13 +606,13 @@ export function App() {
               }}
             >
               <div className="space-y-5">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-2 font-mono-code text-xs uppercase tracking-wider" style={{ color: 'var(--accent-secondary)' }}>
                     <GraduationCap className="w-4 h-4" />
-                    Education
+                    {t(UI.education.label, lang)}
                   </div>
                   <span className="font-mono-code text-xs" style={{ color: 'var(--text-subtle)' }}>
-                    {PROFILE.studyDates}
+                    {t(PROFILE.studyDates, lang)}
                   </span>
                 </div>
 
@@ -583,7 +621,7 @@ export function App() {
                     {PROFILE.university}
                   </h3>
                   <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
-                    {PROFILE.degree}
+                    {t(PROFILE.degree, lang)}
                   </p>
                 </div>
 
@@ -593,7 +631,7 @@ export function App() {
                     style={{ backgroundColor: 'rgba(255,255,255,0.02)', borderColor: 'var(--border-subtle)' }}
                   >
                     <div className="text-xs" style={{ color: 'var(--text-subtle)' }}>
-                      Academic GPA
+                      {t(UI.education.academicGpa, lang)}
                     </div>
                     <div className="font-display text-xl sm:text-2xl font-bold mt-1 whitespace-nowrap tabular-nums" style={{ color: 'var(--text-primary)' }}>
                       {PROFILE.gpa}
@@ -604,7 +642,7 @@ export function App() {
                     style={{ backgroundColor: 'rgba(255,255,255,0.02)', borderColor: 'var(--border-subtle)' }}
                   >
                     <div className="text-xs" style={{ color: 'var(--text-subtle)' }}>
-                      Social GPA
+                      {t(UI.education.socialGpa, lang)}
                     </div>
                     <div className="font-display text-xl sm:text-2xl font-bold mt-1 whitespace-nowrap tabular-nums" style={{ color: 'var(--accent-green)' }}>
                       {PROFILE.socialGpa}
@@ -614,12 +652,12 @@ export function App() {
 
                 <div className="space-y-2">
                   <div className="text-xs font-medium" style={{ color: 'var(--text-subtle)' }}>
-                    Campus Life
+                    {t(UI.education.campusLife, lang)}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {PROFILE.activities.map((a) => (
+                    {PROFILE.activities.map((a, idx) => (
                       <span
-                        key={a}
+                        key={idx}
                         className="px-3 py-1 rounded-full text-xs border"
                         style={{
                           backgroundColor: 'var(--bg-pill)',
@@ -627,7 +665,7 @@ export function App() {
                           color: 'var(--text-secondary)',
                         }}
                       >
-                        {a}
+                        {t(a, lang)}
                       </span>
                     ))}
                   </div>
@@ -637,7 +675,7 @@ export function App() {
               <div className="pt-4 border-t flex flex-wrap gap-x-5 gap-y-1 text-xs" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}>
                 {PROFILE.languages.map((l) => (
                   <span key={l.code}>
-                    <strong style={{ color: 'var(--text-primary)' }}>{l.name}</strong> ({l.level.split(' ')[0]})
+                    <strong style={{ color: 'var(--text-primary)' }}>{t(l.name, lang)}</strong> ({t(l.shortLevel, lang)})
                   </span>
                 ))}
               </div>
@@ -653,7 +691,7 @@ export function App() {
             >
               <div className="inline-flex items-center gap-2 font-mono-code text-xs uppercase tracking-wider" style={{ color: 'var(--accent-amber)' }}>
                 <Award className="w-4 h-4" />
-                Verified Certifications
+                {t(UI.education.certsLabel, lang)}
               </div>
 
               <div className="space-y-4">
@@ -669,7 +707,7 @@ export function App() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="text-xs font-mono-code" style={{ color: 'var(--text-subtle)' }}>
-                          {cert.issuer} · {cert.issued}
+                          {cert.issuer} · {t(cert.issued, lang)}
                         </div>
                         <h4 className="font-display text-lg font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>
                           {cert.name}
@@ -686,13 +724,13 @@ export function App() {
                           color: 'var(--accent-secondary)',
                         }}
                       >
-                        Verify
+                        {t(UI.education.verify, lang)}
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </a>
                     </div>
 
                     <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                      {cert.summary}
+                      {t(cert.summary, lang)}
                     </p>
 
                     {cert.credentialId && (
@@ -727,10 +765,10 @@ export function App() {
               className="font-mono-code text-xs uppercase tracking-widest"
               style={{ color: 'var(--accent-primary)' }}
             >
-              03 / About &amp; Stack
+              {t(UI.about.eyebrow, lang)}
             </span>
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-              Tools I Build With
+              {t(UI.about.heading, lang)}
             </h2>
           </div>
 
@@ -739,7 +777,7 @@ export function App() {
             <div className="min-w-0 lg:col-span-5 space-y-6">
               <div className="space-y-4 text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                 {PROFILE.aboutParagraphs.map((p, i) => (
-                  <p key={i}>{p}</p>
+                  <p key={i}>{t(p, lang)}</p>
                 ))}
               </div>
 
@@ -752,7 +790,7 @@ export function App() {
               >
                 <div className="inline-flex items-center gap-2 text-xs font-mono-code font-medium" style={{ color: 'var(--accent-primary)' }}>
                   <Sparkles className="w-3.5 h-3.5" />
-                  CURRENTLY LEARNING
+                  {t(UI.about.currentlyLearning, lang)}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {PROFILE.currentlyLearning.map((item) => (
@@ -786,7 +824,7 @@ export function App() {
                     }}
                   >
                     <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      {group.category}
+                      {t(group.category, lang)}
                     </h3>
                     <div className="flex flex-wrap gap-1.5">
                       {group.items.map((skill) => (
@@ -832,14 +870,13 @@ export function App() {
                 className="font-mono-code text-xs uppercase tracking-widest"
                 style={{ color: 'var(--accent-green)' }}
               >
-                Available for Internships
+                {t(UI.contact.eyebrow, lang)}
               </span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-                Let&apos;s build something solid together.
+                {t(UI.contact.heading, lang)}
               </h2>
               <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                Looking for a Java Backend internship or junior role in Astana (on-site / hybrid) or remote.
-                Always happy to talk Java, algorithms, testing, or interesting engineering problems.
+                {t(UI.contact.body, lang)}
               </p>
             </div>
 
@@ -855,7 +892,7 @@ export function App() {
                 }}
               >
                 <Linkedin className="w-4 h-4" />
-                Message on LinkedIn
+                {t(UI.contact.linkedinCta, lang)}
               </a>
               <a
                 href={PROFILE.links.github}
@@ -895,13 +932,13 @@ export function App() {
       >
         <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style={{ color: 'var(--text-subtle)' }}>
           <div>
-            © 2026 {PROFILE.fullName} ·{' '}
+            © 2026 {t(UI.hero.fullName, lang)} ·{' '}
             <span className="font-mono-code">@{PROFILE.handle}</span>
           </div>
 
           {/* Subtle Palette Swatches */}
           <div className="flex items-center gap-2">
-            <span className="font-mono-code text-[11px] mr-1">Theme:</span>
+            <span className="font-mono-code text-[11px] mr-1">{t(UI.footer.theme, lang)}</span>
             {THEME_ORDER.map((id) => (
               <button
                 key={id}
@@ -935,7 +972,7 @@ export function App() {
           >
             <button
               onClick={() => setTerminalModalOpen(false)}
-              aria-label="Close terminal"
+              aria-label={t(UI.footer.closeEsc, lang)}
               className="absolute -top-11 right-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono-code cursor-pointer hover:border-white/25"
               style={{
                 backgroundColor: 'var(--bg-elevated)',
@@ -944,10 +981,12 @@ export function App() {
               }}
             >
               <X className="w-3.5 h-3.5" />
-              Close (Esc)
+              {t(UI.footer.closeEsc, lang)}
             </button>
             <HeroTerminal
               ref={modalTerminalRef}
+              lang={lang}
+              onLangChange={setLang}
               theme={theme}
               onThemeChange={setTheme}
               onNavigateSection={handleNavigateSection}
@@ -961,6 +1000,8 @@ export function App() {
 
       {/* ================= COMMAND MENU (Ctrl+K) ================= */}
       <CommandMenu
+        lang={lang}
+        onLangChange={setLang}
         open={commandMenuOpen}
         onClose={() => setCommandMenuOpen(false)}
         onNavigateSection={handleNavigateSection}

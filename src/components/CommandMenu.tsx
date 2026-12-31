@@ -6,12 +6,16 @@ import {
   Compass,
   ExternalLink,
   CornerDownLeft,
+  Globe,
 } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { GITHUB_REPOS } from '../data/githubRepos';
 import { THEMES, THEME_ORDER, ThemeId } from '../data/themes';
+import { Lang, LANG_ORDER, LANG_META, UI, t } from '../data/i18n';
 
 interface CommandMenuProps {
+  lang: Lang;
+  onLangChange: (lang: Lang) => void;
   open: boolean;
   onClose: () => void;
   onNavigateSection: (sectionId: string) => void;
@@ -19,9 +23,11 @@ interface CommandMenuProps {
   onSelectTheme: (theme: ThemeId) => void;
 }
 
+type GroupKey = 'Navigate' | 'Terminal' | 'Language' | 'Themes' | 'Links';
+
 interface MenuItem {
   id: string;
-  group: 'Navigate' | 'Terminal' | 'Themes' | 'Links';
+  group: GroupKey;
   title: string;
   subtitle: string;
   keywords: string;
@@ -29,6 +35,8 @@ interface MenuItem {
 }
 
 export const CommandMenu: React.FC<CommandMenuProps> = ({
+  lang,
+  onLangChange,
   open,
   onClose,
   onNavigateSection,
@@ -44,9 +52,9 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       {
         id: 'nav:projects',
         group: 'Navigate',
-        title: 'Selected Projects',
-        subtitle: 'Graph Algorithms, Data Structures, School Management, Tapsyrma AI',
-        keywords: 'projects java algorithms tapsyrma github',
+        title: t(UI.projects.heading, lang),
+        subtitle: `4 flagship + ${GITHUB_REPOS.length} GitHub repos`,
+        keywords: 'projects проекты жобалар java algorithms tapsyrma github',
         action: () => {
           onNavigateSection('projects');
           onClose();
@@ -55,9 +63,9 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       {
         id: 'nav:experience',
         group: 'Navigate',
-        title: 'Experience',
-        subtitle: 'a1qa QA Automation Intern & Abay Academy Math Teacher',
-        keywords: 'experience work a1qa qa abay academy',
+        title: t(UI.experience.heading, lang),
+        subtitle: 'a1qa · Abay Academy',
+        keywords: 'experience опыт тәжірибе work a1qa qa abay academy',
         action: () => {
           onNavigateSection('experience');
           onClose();
@@ -66,9 +74,9 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       {
         id: 'nav:education',
         group: 'Navigate',
-        title: 'Education & Certifications',
+        title: `${t(UI.education.label, lang)} & ${t(UI.education.certsLabel, lang)}`,
         subtitle: 'Astana IT University · Cisco Linux Essentials · HackAlem AI',
-        keywords: 'education aitu gpa cisco linux hackalem certs',
+        keywords: 'education образование білім aitu gpa cisco linux hackalem certs',
         action: () => {
           onNavigateSection('education');
           onClose();
@@ -77,9 +85,9 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       {
         id: 'nav:about',
         group: 'Navigate',
-        title: 'About & Tech Stack',
-        subtitle: 'Java 17, Spring Boot, SQL, JUnit 5 & currently learning',
-        keywords: 'about skills stack spring docker hibernate',
+        title: t(UI.about.heading, lang),
+        subtitle: 'Java 17, Spring Boot, Go, SQL, JUnit 5',
+        keywords: 'about skills stack обо мне стек мен туралы spring docker hibernate',
         action: () => {
           onNavigateSection('about');
           onClose();
@@ -88,9 +96,9 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       {
         id: 'nav:contact',
         group: 'Navigate',
-        title: 'Contact',
-        subtitle: 'Open to Java Backend Internships in Astana or remote',
-        keywords: 'contact hire intern linkedin github',
+        title: t(UI.nav.contact, lang),
+        subtitle: t(PROFILE.workPreference, lang),
+        keywords: 'contact контакты байланыс hire intern linkedin github',
         action: () => {
           onNavigateSection('contact');
           onClose();
@@ -102,8 +110,8 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       {
         id: 'cli:repos',
         group: 'Terminal',
-        title: 'Run `repos`',
-        subtitle: `List all ${GITHUB_REPOS.length} public GitHub repositories right in CLI`,
+        title: 'repos',
+        subtitle: t(UI.terminal.helpCommands[1].desc, lang),
         keywords: 'repos github projects list go java',
         action: () => {
           onClose();
@@ -113,8 +121,8 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       {
         id: 'cli:mvn',
         group: 'Terminal',
-        title: 'Run `mvn test`',
-        subtitle: 'Animated JUnit 5 & a1qa test suite simulation',
+        title: 'mvn test',
+        subtitle: t(UI.terminal.helpCommands[0].desc, lang),
         keywords: 'mvn maven junit test run',
         action: () => {
           onClose();
@@ -124,8 +132,8 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       {
         id: 'cli:git',
         group: 'Terminal',
-        title: 'Run `git log`',
-        subtitle: 'Display career & university timeline as a commit graph',
+        title: 'git log',
+        subtitle: t(UI.terminal.helpCommands[2].desc, lang),
         keywords: 'git log history timeline',
         action: () => {
           onClose();
@@ -135,8 +143,8 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       {
         id: 'cli:neofetch',
         group: 'Terminal',
-        title: 'Run `neofetch`',
-        subtitle: 'Show ASCII Java card and developer specs',
+        title: 'neofetch',
+        subtitle: t(UI.terminal.helpCommands[4].desc, lang),
         keywords: 'neofetch ascii specs',
         action: () => {
           onClose();
@@ -146,8 +154,8 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       {
         id: 'cli:hire',
         group: 'Terminal',
-        title: 'Run `sudo hire-me`',
-        subtitle: 'Internship quick card & easter egg',
+        title: 'sudo hire-me',
+        subtitle: t(UI.terminal.helpCommands[7].desc, lang),
         keywords: 'sudo hire me easter egg',
         action: () => {
           onClose();
@@ -156,12 +164,24 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       },
     ];
 
+    const langItems: MenuItem[] = LANG_ORDER.map((id) => ({
+      id: `lang:${id}`,
+      group: 'Language',
+      title: `${LANG_META[id].nativeName} (${LANG_META[id].shortLabel})`,
+      subtitle: `lang ${LANG_META[id].shortLabel.toLowerCase()}`,
+      keywords: `language язык тіл ${LANG_META[id].aliases.join(' ')}`,
+      action: () => {
+        onLangChange(id);
+        onClose();
+      },
+    }));
+
     const themeItems: MenuItem[] = THEME_ORDER.map((id) => ({
       id: `theme:${id}`,
       group: 'Themes',
-      title: `Theme · ${THEMES[id].name}`,
+      title: THEMES[id].name,
       subtitle: THEMES[id].description,
-      keywords: `theme color ${id} ${THEMES[id].name} ${THEMES[id].aliases.join(' ')}`,
+      keywords: `theme color тема тақырып ${id} ${THEMES[id].name} ${THEMES[id].aliases.join(' ')}`,
       action: () => {
         onSelectTheme(id);
         onClose();
@@ -172,7 +192,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       {
         id: 'link:github',
         group: 'Links',
-        title: 'Open GitHub',
+        title: 'GitHub',
         subtitle: PROFILE.links.github,
         keywords: 'github code repos',
         action: () => {
@@ -183,7 +203,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       {
         id: 'link:linkedin',
         group: 'Links',
-        title: 'Open LinkedIn',
+        title: 'LinkedIn',
         subtitle: PROFILE.links.linkedin,
         keywords: 'linkedin profile message',
         action: () => {
@@ -193,8 +213,8 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       },
     ];
 
-    return [...navItems, ...cliItems, ...themeItems, ...linkItems];
-  }, [onNavigateSection, onRunTerminalCommand, onSelectTheme, onClose]);
+    return [...navItems, ...cliItems, ...langItems, ...themeItems, ...linkItems];
+  }, [lang, onLangChange, onNavigateSection, onRunTerminalCommand, onSelectTheme, onClose]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -204,9 +224,9 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
         it.title.toLowerCase().includes(q) ||
         it.subtitle.toLowerCase().includes(q) ||
         it.keywords.toLowerCase().includes(q) ||
-        it.group.toLowerCase().includes(q)
+        t(UI.commandMenu.groups[it.group], lang).toLowerCase().includes(q)
     );
-  }, [items, query]);
+  }, [items, query, lang]);
 
   useEffect(() => {
     if (open) {
@@ -243,12 +263,14 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
 
   if (!open) return null;
 
-  const iconFor = (g: MenuItem['group']) => {
+  const iconFor = (g: GroupKey) => {
     switch (g) {
       case 'Navigate':
         return <Compass className="w-4 h-4" style={{ color: 'var(--accent-secondary)' }} />;
       case 'Terminal':
         return <Terminal className="w-4 h-4" style={{ color: 'var(--accent-green)' }} />;
+      case 'Language':
+        return <Globe className="w-4 h-4" style={{ color: 'var(--accent-amber)' }} />;
       case 'Themes':
         return <Palette className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />;
       case 'Links':
@@ -282,7 +304,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to section, run a command, or switch theme..."
+            placeholder={t(UI.commandMenu.placeholder, lang)}
             className="w-full bg-transparent outline-none text-sm"
             style={{ color: 'var(--text-primary)' }}
           />
@@ -301,7 +323,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
         <div className="max-h-80 overflow-y-auto p-2 space-y-0.5">
           {filtered.length === 0 ? (
             <div className="py-10 text-center text-sm" style={{ color: 'var(--text-subtle)' }}>
-              No results for &quot;{query}&quot;
+              {t(UI.commandMenu.noResults, lang)} &quot;{query}&quot;
             </div>
           ) : (
             filtered.map((item, idx) => {
@@ -335,7 +357,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
                         color: 'var(--text-muted)',
                       }}
                     >
-                      {item.group}
+                      {t(UI.commandMenu.groups[item.group], lang)}
                     </span>
                     {isSelected && <CornerDownLeft className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} />}
                   </div>
