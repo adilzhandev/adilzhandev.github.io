@@ -108,6 +108,72 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
 
     const cliItems: MenuItem[] = [
       {
+        id: 'cli:help',
+        group: 'Terminal',
+        title: 'help',
+        subtitle: t(UI.terminal.helpHint, lang),
+        keywords: 'help команды помощь көмек all commands',
+        action: () => {
+          onClose();
+          onRunTerminalCommand('help');
+        },
+      },
+      {
+        id: 'cli:summary',
+        group: 'Terminal',
+        title: 'summary',
+        subtitle: t(UI.terminal.helpProfile[0].desc, lang),
+        keywords: 'summary cv resume резюме түйіндеме about',
+        action: () => {
+          onClose();
+          onRunTerminalCommand('summary');
+        },
+      },
+      {
+        id: 'cli:api',
+        group: 'Terminal',
+        title: 'api (curl api/me)',
+        subtitle: t(UI.terminal.helpBackend[0].desc, lang),
+        keywords: 'api curl json rest backend profile',
+        action: () => {
+          onClose();
+          onRunTerminalCommand('api');
+        },
+      },
+      {
+        id: 'cli:spring',
+        group: 'Terminal',
+        title: 'spring',
+        subtitle: t(UI.terminal.helpBackend[1].desc, lang),
+        keywords: 'spring boot java tomcat run',
+        action: () => {
+          onClose();
+          onRunTerminalCommand('spring');
+        },
+      },
+      {
+        id: 'cli:docker',
+        group: 'Terminal',
+        title: 'docker ps',
+        subtitle: t(UI.terminal.helpBackend[2].desc, lang),
+        keywords: 'docker ps containers status learning',
+        action: () => {
+          onClose();
+          onRunTerminalCommand('docker ps');
+        },
+      },
+      {
+        id: 'cli:facts',
+        group: 'Terminal',
+        title: 'facts',
+        subtitle: t(UI.terminal.helpProfile[9].desc, lang),
+        keywords: 'facts hobbies chess basketball math facts факты',
+        action: () => {
+          onClose();
+          onRunTerminalCommand('facts');
+        },
+      },
+      {
         id: 'cli:repos',
         group: 'Terminal',
         title: 'repos',
@@ -138,28 +204,6 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
         action: () => {
           onClose();
           onRunTerminalCommand('git log');
-        },
-      },
-      {
-        id: 'cli:neofetch',
-        group: 'Terminal',
-        title: 'neofetch',
-        subtitle: t(UI.terminal.helpCommands[4].desc, lang),
-        keywords: 'neofetch ascii specs',
-        action: () => {
-          onClose();
-          onRunTerminalCommand('neofetch');
-        },
-      },
-      {
-        id: 'cli:hire',
-        group: 'Terminal',
-        title: 'sudo hire-me',
-        subtitle: t(UI.terminal.helpCommands[7].desc, lang),
-        keywords: 'sudo hire me easter egg',
-        action: () => {
-          onClose();
-          onRunTerminalCommand('sudo hire-me');
         },
       },
     ];

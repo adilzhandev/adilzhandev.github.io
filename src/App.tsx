@@ -47,6 +47,10 @@ function loadInitialLang(): Lang {
 
 export function App() {
   const [theme, setTheme] = useState<ThemeId>(loadInitialTheme);
+  const [lastDarkTheme, setLastDarkTheme] = useState<ThemeId>(() => {
+    const init = loadInitialTheme();
+    return THEMES[init].isLight ? 'obsidian' : init;
+  });
   const [lang, setLang] = useState<Lang>(loadInitialLang);
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
   const [terminalModalOpen, setTerminalModalOpen] = useState(false);
@@ -55,6 +59,22 @@ export function App() {
 
   const heroTerminalRef = useRef<HeroTerminalHandle>(null);
   const modalTerminalRef = useRef<HeroTerminalHandle>(null);
+
+  const handleSetTheme = useCallback((next: ThemeId) => {
+    setTheme(next);
+    if (!THEMES[next].isLight) {
+      setLastDarkTheme(next);
+    }
+  }, []);
+
+  const handleToggleLightDark = useCallback(() => {
+    if (THEMES[theme].isLight) {
+      setTheme(lastDarkTheme);
+    } else {
+      setLastDarkTheme(theme);
+      setTheme('light');
+    }
+  }, [theme, lastDarkTheme]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -145,6 +165,8 @@ export function App() {
       <Navbar
         lang={lang}
         onLangChange={setLang}
+        theme={theme}
+        onToggleLightDark={handleToggleLightDark}
         onOpenCommandMenu={() => setCommandMenuOpen(true)}
         onOpenTerminalModal={() => setTerminalModalOpen(true)}
       />
@@ -290,7 +312,7 @@ export function App() {
                 lang={lang}
                 onLangChange={setLang}
                 theme={theme}
-                onThemeChange={setTheme}
+                onThemeChange={handleSetTheme}
                 onNavigateSection={handleNavigateSection}
                 onTriggerGlitch={handleTriggerGlitch}
                 onToggleModal={() => setTerminalModalOpen(true)}
@@ -305,11 +327,7 @@ export function App() {
             {PROFILE.heroMetrics.map((m) => (
               <div
                 key={m.value}
-                className="min-w-0 rounded-2xl border p-5 transition-colors hover:border-white/15"
-                style={{
-                  backgroundColor: 'var(--bg-card)',
-                  borderColor: 'var(--border-subtle)',
-                }}
+                className="min-w-0 surface-card rounded-2xl border p-5 transition-colors"
               >
                 <div
                   className="font-display text-2xl sm:text-3xl font-bold tracking-tight"
@@ -361,11 +379,7 @@ export function App() {
             {PROFILE.projects.map((project) => (
               <article
                 key={project.id}
-                className="min-w-0 group rounded-2xl border p-5 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/18"
-                style={{
-                  backgroundColor: 'var(--bg-card)',
-                  borderColor: 'var(--border-subtle)',
-                }}
+                className="min-w-0 group surface-card rounded-2xl border p-5 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-0.5"
               >
                 <div className="space-y-4 min-w-0">
                   {/* Top Meta */}
@@ -405,7 +419,7 @@ export function App() {
                         key={idx}
                         className="px-2.5 py-1 rounded-lg border text-xs"
                         style={{
-                          backgroundColor: 'rgba(255,255,255,0.025)',
+                          backgroundColor: 'var(--bg-subtle-surface)',
                           borderColor: 'var(--border-subtle)',
                         }}
                       >
@@ -513,11 +527,7 @@ export function App() {
             {PROFILE.experience.map((exp) => (
               <div
                 key={exp.id}
-                className="rounded-2xl border p-5 sm:p-7 transition-colors hover:border-white/15"
-                style={{
-                  backgroundColor: 'var(--bg-card)',
-                  borderColor: 'var(--border-subtle)',
-                }}
+                className="surface-card rounded-2xl border p-5 sm:p-7 transition-colors"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                   {/* Left Metadata */}
@@ -599,11 +609,7 @@ export function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Education Card */}
             <div
-              className="min-w-0 lg:col-span-6 rounded-2xl border p-5 sm:p-7 flex flex-col justify-between gap-6"
-              style={{
-                backgroundColor: 'var(--bg-card)',
-                borderColor: 'var(--border-subtle)',
-              }}
+              className="min-w-0 lg:col-span-6 surface-card rounded-2xl border p-5 sm:p-7 flex flex-col justify-between gap-6"
             >
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-2">
@@ -628,7 +634,7 @@ export function App() {
                 <div className="grid grid-cols-2 gap-3">
                   <div
                     className="min-w-0 rounded-xl border p-3.5 sm:p-4"
-                    style={{ backgroundColor: 'rgba(255,255,255,0.02)', borderColor: 'var(--border-subtle)' }}
+                    style={{ backgroundColor: 'var(--bg-subtle-surface)', borderColor: 'var(--border-subtle)' }}
                   >
                     <div className="text-xs" style={{ color: 'var(--text-subtle)' }}>
                       {t(UI.education.academicGpa, lang)}
@@ -639,7 +645,7 @@ export function App() {
                   </div>
                   <div
                     className="min-w-0 rounded-xl border p-3.5 sm:p-4"
-                    style={{ backgroundColor: 'rgba(255,255,255,0.02)', borderColor: 'var(--border-subtle)' }}
+                    style={{ backgroundColor: 'var(--bg-subtle-surface)', borderColor: 'var(--border-subtle)' }}
                   >
                     <div className="text-xs" style={{ color: 'var(--text-subtle)' }}>
                       {t(UI.education.socialGpa, lang)}
@@ -683,11 +689,7 @@ export function App() {
 
             {/* Certifications Card */}
             <div
-              className="min-w-0 lg:col-span-6 rounded-2xl border p-5 sm:p-7 space-y-5"
-              style={{
-                backgroundColor: 'var(--bg-card)',
-                borderColor: 'var(--border-subtle)',
-              }}
+              className="min-w-0 lg:col-span-6 surface-card rounded-2xl border p-5 sm:p-7 space-y-5"
             >
               <div className="inline-flex items-center gap-2 font-mono-code text-xs uppercase tracking-wider" style={{ color: 'var(--accent-amber)' }}>
                 <Award className="w-4 h-4" />
@@ -700,7 +702,7 @@ export function App() {
                     key={cert.id}
                     className="rounded-xl border p-4 sm:p-5 space-y-3 transition-colors hover:border-white/15"
                     style={{
-                      backgroundColor: 'rgba(255,255,255,0.02)',
+                      backgroundColor: 'var(--bg-subtle-surface)',
                       borderColor: 'var(--border-subtle)',
                     }}
                   >
@@ -817,11 +819,7 @@ export function App() {
                 .map((group) => (
                   <div
                     key={group.key}
-                    className="rounded-2xl border p-5 space-y-3.5"
-                    style={{
-                      backgroundColor: 'var(--bg-card)',
-                      borderColor: 'var(--border-subtle)',
-                    }}
+                    className="surface-card rounded-2xl border p-5 space-y-3.5"
                   >
                     <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                       {t(group.category, lang)}
@@ -850,11 +848,7 @@ export function App() {
         {/* ================= CONTACT CTA ================= */}
         <section id="contact" className="scroll-mt-24 pb-20">
           <div
-            className="rounded-3xl border p-8 sm:p-12 text-center relative overflow-hidden space-y-6"
-            style={{
-              backgroundColor: 'var(--bg-card)',
-              borderColor: 'var(--border-hover)',
-            }}
+            className="surface-card rounded-3xl border p-8 sm:p-12 text-center relative overflow-hidden space-y-6"
           >
             <div
               aria-hidden="true"
@@ -942,14 +936,20 @@ export function App() {
             {THEME_ORDER.map((id) => (
               <button
                 key={id}
-                onClick={() => setTheme(id)}
+                onClick={() => handleSetTheme(id)}
                 title={THEMES[id].name}
                 aria-label={`Switch to ${THEMES[id].name}`}
                 className="w-4 h-4 rounded-full border transition-transform cursor-pointer hover:scale-115"
                 style={{
-                  backgroundColor: THEMES[id].swatches[1],
-                  borderColor: theme === id ? 'var(--text-primary)' : 'transparent',
-                  transform: theme === id ? 'scale(1.15)' : undefined,
+                  backgroundColor: THEMES[id].isLight ? '#ffffff' : THEMES[id].swatches[1],
+                  borderColor:
+                    theme === id
+                      ? 'var(--accent-primary)'
+                      : THEMES[id].isLight
+                        ? 'rgba(15,23,42,0.28)'
+                        : 'transparent',
+                  boxShadow: theme === id ? '0 0 0 2px var(--bg-page), 0 0 0 3.5px var(--accent-primary)' : undefined,
+                  transform: theme === id ? 'scale(1.1)' : undefined,
                 }}
               />
             ))}
@@ -988,7 +988,7 @@ export function App() {
               lang={lang}
               onLangChange={setLang}
               theme={theme}
-              onThemeChange={setTheme}
+              onThemeChange={handleSetTheme}
               onNavigateSection={handleNavigateSection}
               onTriggerGlitch={handleTriggerGlitch}
               isModal={true}
@@ -1006,7 +1006,7 @@ export function App() {
         onClose={() => setCommandMenuOpen(false)}
         onNavigateSection={handleNavigateSection}
         onRunTerminalCommand={(cmd) => handleRunInTerminal(cmd, true)}
-        onSelectTheme={setTheme}
+        onSelectTheme={handleSetTheme}
       />
     </div>
   );

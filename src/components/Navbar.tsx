@@ -1,11 +1,14 @@
 import React from 'react';
-import { Terminal, Search, Github, Linkedin } from 'lucide-react';
+import { Terminal, Search, Github, Linkedin, Sun, Moon } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { Lang, LANG_ORDER, LANG_META, UI, t } from '../data/i18n';
+import { THEMES, ThemeId } from '../data/themes';
 
 interface NavbarProps {
   lang: Lang;
   onLangChange: (lang: Lang) => void;
+  theme: ThemeId;
+  onToggleLightDark: () => void;
   onOpenCommandMenu: () => void;
   onOpenTerminalModal: () => void;
 }
@@ -13,14 +16,29 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   lang,
   onLangChange,
+  theme,
+  onToggleLightDark,
   onOpenCommandMenu,
   onOpenTerminalModal,
 }) => {
+  const isLight = Boolean(THEMES[theme].isLight);
+  const toggleLabel = isLight
+    ? lang === 'ru'
+      ? 'Переключить на тёмную тему'
+      : lang === 'kk'
+        ? 'Қараңғы тақырыпқа ауысу'
+        : 'Switch to dark theme'
+    : lang === 'ru'
+      ? 'Переключить на светлую тему'
+      : lang === 'kk'
+        ? 'Ашық тақырыпқа ауысу'
+        : 'Switch to light theme';
+
   return (
     <header
       className="sticky top-0 z-40 border-b backdrop-blur-xl transition-colors"
       style={{
-        backgroundColor: 'color-mix(in srgb, var(--bg-page) 82%, transparent)',
+        backgroundColor: 'color-mix(in srgb, var(--bg-page) 84%, transparent)',
         borderColor: 'var(--border-subtle)',
       }}
     >
@@ -57,7 +75,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           ))}
         </nav>
 
-        {/* Right Actions: Language Switcher + Search + CLI + Social */}
+        {/* Right Actions: Language Switcher + Light/Dark Toggle + Search + CLI + Social */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Segmented Language Switcher (EN | RU | KZ) */}
           <div
@@ -89,10 +107,25 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </div>
 
+          {/* Crisp Light / Dark Theme Toggle */}
+          <button
+            onClick={onToggleLightDark}
+            title={toggleLabel}
+            aria-label={toggleLabel}
+            className="inline-flex items-center justify-center p-2 rounded-full border transition-all cursor-pointer"
+            style={{
+              backgroundColor: 'var(--bg-pill)',
+              borderColor: 'var(--border-subtle)',
+              color: isLight ? 'var(--accent-primary)' : 'var(--accent-amber)',
+            }}
+          >
+            {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+          </button>
+
           <button
             onClick={onOpenCommandMenu}
             title={t(UI.nav.searchTitle, lang)}
-            className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full border text-xs transition-all cursor-pointer hover:border-white/20"
+            className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full border text-xs transition-all cursor-pointer"
             style={{
               backgroundColor: 'var(--bg-pill)',
               borderColor: 'var(--border-subtle)',
@@ -106,7 +139,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onOpenTerminalModal}
             title={t(UI.nav.cliTitle, lang)}
-            className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full border font-mono-code text-xs font-medium transition-all cursor-pointer hover:brightness-115"
+            className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full border font-mono-code text-xs font-medium transition-all cursor-pointer hover:brightness-110"
             style={{
               backgroundColor: 'color-mix(in srgb, var(--accent-primary) 12%, transparent)',
               borderColor: 'var(--border-accent)',
@@ -127,8 +160,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
-            className="hidden sm:inline-flex p-2 rounded-full transition-colors hover:bg-white/5"
-            style={{ color: 'var(--text-muted)' }}
+            className="hidden sm:inline-flex p-2 rounded-full transition-colors hover:opacity-100 opacity-75"
+            style={{ color: 'var(--text-primary)' }}
           >
             <Github className="w-4 h-4" />
           </a>
@@ -137,8 +170,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"
-            className="hidden sm:inline-flex p-2 rounded-full transition-colors hover:bg-white/5"
-            style={{ color: 'var(--text-muted)' }}
+            className="hidden sm:inline-flex p-2 rounded-full transition-colors hover:opacity-100 opacity-75"
+            style={{ color: 'var(--text-primary)' }}
           >
             <Linkedin className="w-4 h-4" />
           </a>

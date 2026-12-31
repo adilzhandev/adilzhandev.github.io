@@ -1,9 +1,10 @@
-export type ThemeId = 'obsidian' | 'catppuccin' | 'tokyonight' | 'gruvbox' | 'matrix';
+export type ThemeId = 'obsidian' | 'light' | 'catppuccin' | 'tokyonight' | 'gruvbox' | 'matrix';
 
 export interface ThemeMeta {
   id: ThemeId;
   name: string;
   description: string;
+  isLight?: boolean;
   aliases: string[];
   swatches: [string, string, string];
 }
@@ -12,9 +13,17 @@ export const THEMES: Record<ThemeId, ThemeMeta> = {
   obsidian: {
     id: 'obsidian',
     name: 'Obsidian Minimal',
-    description: 'Clean startup dark theme with crisp violet & sky accents',
+    description: 'Clean dark minimal theme with violet & sky accents',
     aliases: ['default', 'dark', 'minimal', 'linear'],
     swatches: ['#09090b', '#a78bfa', '#38bdf8'],
+  },
+  light: {
+    id: 'light',
+    name: 'Light Minimal',
+    description: 'Crisp airy white theme with deep ink & jewel accents',
+    isLight: true,
+    aliases: ['white', 'day', 'paper', 'bright', 'белая', 'светлая', 'ақ'],
+    swatches: ['#fafafa', '#f4f4f5', '#7c3aed'],
   },
   catppuccin: {
     id: 'catppuccin',
@@ -46,7 +55,14 @@ export const THEMES: Record<ThemeId, ThemeMeta> = {
   },
 };
 
-export const THEME_ORDER: ThemeId[] = ['obsidian', 'catppuccin', 'tokyonight', 'gruvbox', 'matrix'];
+export const THEME_ORDER: ThemeId[] = [
+  'obsidian',
+  'light',
+  'catppuccin',
+  'tokyonight',
+  'gruvbox',
+  'matrix',
+];
 
 export function resolveThemeId(input: string): ThemeId | null {
   const normalized = input.trim().toLowerCase();

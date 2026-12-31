@@ -120,7 +120,7 @@ export const GitHubProjectsGrid: React.FC<GitHubProjectsGridProps> = ({ lang }) 
               <span
                 className="font-mono-code text-[10px] px-1.5 py-0.5 rounded-full"
                 style={{
-                  backgroundColor: 'rgba(255,255,255,0.06)',
+                  backgroundColor: 'var(--bg-pill)',
                   color: active ? 'var(--accent-primary)' : 'var(--text-subtle)',
                 }}
               >
@@ -148,11 +148,7 @@ export const GitHubProjectsGrid: React.FC<GitHubProjectsGridProps> = ({ lang }) 
           {visibleRepos.map((repo) => (
             <article
               key={repo.name}
-              className="min-w-0 rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/18"
-              style={{
-                backgroundColor: 'var(--bg-card)',
-                borderColor: 'var(--border-subtle)',
-              }}
+              className="min-w-0 surface-card rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5"
             >
               <div className="space-y-2.5 min-w-0">
                 <div className="flex items-center justify-between gap-2">

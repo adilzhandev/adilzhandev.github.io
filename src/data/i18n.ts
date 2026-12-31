@@ -172,6 +172,125 @@ export const UI = {
     resetTitle: { en: 'Reset terminal', ru: 'Сбросить терминал', kk: 'Терминалды тазалау' },
     expandTitle: { en: 'Expand terminal', ru: 'Развернуть терминал', kk: 'Терминалды үлкейту' },
     closeTitle: { en: 'Close expanded terminal', ru: 'Закрыть окно терминала', kk: 'Терминал терезесін жабу' },
+    helpHint: {
+      en: 'Click any command below to run it immediately:',
+      ru: 'Кликни по любой команде ниже, чтобы сразу её запустить:',
+      kk: 'Кез келген команданы бассаң, бірден орындалады:',
+    },
+    helpGroups: {
+      profile: { en: 'About Adilzhan', ru: 'Информация обо мне', kk: 'Мен туралы ақпарат' },
+      backend: { en: 'Backend & Engineering', ru: 'Бэкенд и инженерные фишки', kk: 'Бэкенд және инженерлік' },
+      system: { en: 'Shell & Easter Eggs', ru: 'Терминал и пасхалки', kk: 'Терминал және пасхалкалар' },
+    },
+    helpProfile: [
+      { cmd: 'summary', desc: { en: 'Full mini-resume in one screen (alias: cv)', ru: 'Мини-резюме обо мне за 1 команду (алиас: cv)', kk: 'Бір экрандағы шағын түйіндеме (cv)' } },
+      { cmd: 'about', desc: { en: 'Who I am, AITU & engineering approach', ru: 'Обо мне, AITU и подход к разработке', kk: 'Мен туралы, AITU және тәсілім' } },
+      { cmd: 'skills', desc: { en: 'Tech stack & what I am learning now', ru: 'Стек технологий и что изучаю сейчас', kk: 'Технологиялар стегі және қазір оқып жүргенім' } },
+      { cmd: 'exp', desc: { en: 'Experience at a1qa & Abay Academy', ru: 'Опыт в a1qa и Abay Academy', kk: 'a1qa және Abay Academy тәжірибесі' } },
+      { cmd: 'edu', desc: { en: 'Astana IT University, GPA & languages', ru: 'Astana IT University, GPA и языки', kk: 'Astana IT University, GPA және тілдер' } },
+      { cmd: 'projects', desc: { en: 'Top 4 flagship projects with GitHub links', ru: '4 главных проекта со ссылками на GitHub', kk: 'GitHub сілтемелерімен 4 негізгі жоба' } },
+      { cmd: 'repos', desc: { en: 'All 27 public GitHub repos (repos go / java)', ru: 'Все 27 публичных репо (repos go / java)', kk: 'Барлық 27 GitHub репо (repos go / java)' } },
+      { cmd: 'certs', desc: { en: 'Cisco Linux Essentials & HackAlem AI badges', ru: 'Сертификаты Cisco Linux и HackAlem AI', kk: 'Cisco Linux және HackAlem AI сертификаттары' } },
+      { cmd: 'contact', desc: { en: 'LinkedIn, GitHub & internship availability', ru: 'LinkedIn, GitHub и статус поиска стажировки', kk: 'LinkedIn, GitHub және тағылымдама мәртебесі' } },
+      { cmd: 'facts', desc: { en: 'Chess, basketball, olympiad math & life', ru: 'Личные факты: шахматы, баскетбол, олимпиады', kk: 'Жеке фактілер: шахмат, баскетбол, олимпиада' } },
+    ],
+    helpBackend: [
+      { cmd: 'api', desc: { en: 'HTTP 200 JSON profile response (curl api/me)', ru: 'Ответ REST API в JSON (curl api/me)', kk: 'REST API JSON жауабы (curl api/me)' } },
+      { cmd: 'spring', desc: { en: 'Boot AdilzhanApplication (Spring Boot)', ru: 'Анимированный запуск Spring Boot профиля', kk: 'Spring Boot профилін іске қосу анимациясы' } },
+      { cmd: 'docker ps', desc: { en: 'Running "containers" of my current focus', ru: 'Запущенные «контейнеры» моих активностей', kk: 'Қазіргі бағыттарым «контейнерлер» түрінде' } },
+      { cmd: 'mvn test', desc: { en: 'Run animated 161+ JUnit 5 & a1qa suite', ru: 'Анимированный прогон 161+ JUnit 5 тестов', kk: '161+ JUnit 5 тестін іске қосу' } },
+      { cmd: 'git log', desc: { en: 'Career & AITU timeline as a commit graph', ru: 'Таймлайн карьеры и AITU как граф коммитов', kk: 'Тәжірибе мен AITU коммит графы' } },
+      { cmd: 'neofetch', desc: { en: 'ASCII Java card & system summary', ru: 'Визитка в стиле Linux neofetch', kk: 'Linux neofetch стиліндегі визит карта' } },
+    ],
+    helpSystem: [
+      { cmd: 'lang ru', desc: { en: 'Switch language live (lang en / ru / kz)', ru: 'Сменить язык (lang en / ru / kz)', kk: 'Тілді ауыстыру (lang en / ru / kz)' } },
+      { cmd: 'theme', desc: { en: 'Switch color palette (6 themes, incl. light)', ru: 'Сменить тему (6 тем, включая светлую)', kk: 'Түс тақырыбын ауыстыру (6 тақырып, ашық бар)' } },
+      { cmd: 'goto projects', desc: { en: 'Scroll page to any section', ru: 'Прокрутить страницу к разделу', kk: 'Бетті кез келген бөлімге жылжыту' } },
+      { cmd: 'ls', desc: { en: 'Explore virtual files (ls, cd, cat, tree, grep)', ru: 'Виртуальная ФС (ls, cd, cat, tree, grep)', kk: 'Виртуалды ФЖ (ls, cd, cat, tree, grep)' } },
+      { cmd: 'sudo hire-me', desc: { en: 'Easter eggs: sudo hire-me, sl, vim, sudo rm -rf /', ru: 'Пасхалки: sudo hire-me, sl, vim, sudo rm -rf /', kk: 'Пасхалкалар: sudo hire-me, sl, vim, sudo rm -rf /' } },
+    ],
+    factsTitle: {
+      en: '5 Quick Facts About Adilzhan',
+      ru: '5 фактов об Адильжане',
+      kk: 'Адильжан туралы 5 факт',
+    },
+    facts: [
+      {
+        en: '♟️ Plays Chess and trains with the Astana IT University Basketball Club.',
+        ru: '♟️ Играет в шахматы и состоит в баскетбольном клубе Astana IT University.',
+        kk: '♟️ Шахмат ойнайды және Astana IT University баскетбол клубының мүшесі.',
+      },
+      {
+        en: '🤝 Holds a perfect 4.0 / 4.0 Social GPA as an active university volunteer.',
+        ru: '🤝 Имеет максимальный Social GPA 4.0 / 4.0 за активное волонтёрство в вузе.',
+        kk: '🤝 Университеттегі белсенді еріктілік үшін 4.0 / 4.0 Social GPA иегері.',
+      },
+      {
+        en: '📐 Taught online mathematics at Abay Academy — prepping students for UNT, RFMSh, BIL, NIS & olympiads.',
+        ru: '📐 Преподавал математику в Abay Academy — готовил к ЕНТ, РФМШ, БИЛ, НИШ и олимпиадам.',
+        kk: '📐 Abay Academy-де математикадан сабақ беріп, ҰБТ, РФММ, БИЛ, НЗМ және олимпиадаларға дайындады.',
+      },
+      {
+        en: '🐛 Caught 95% of bugs (100% of Critical & Major) in a1qa’s 3-stage QA automation program without AI crutches.',
+        ru: '🐛 Нашёл 95% багов (100% Critical и Major) на стажировке a1qa и защитил live-coding без AI.',
+        kk: '🐛 a1qa тағылымдамасында 95% ақау (100% Critical/Major) тауып, AI-сыз live-coding қорғады.',
+      },
+      {
+        en: '🌍 Trilingual communicator: Kazakh (Native), Russian (Native), English (Professional).',
+        ru: '🌍 Свободно говорит на 3 языках: казахский, русский и профессиональный английский.',
+        kk: '🌍 3 тілде еркін сөйлейді: қазақ, орыс және кәсіби ағылшын тілі.',
+      },
+    ],
+    dockerRows: [
+      {
+        name: 'aitu-se-2yr',
+        status: 'Up (healthy)',
+        desc: {
+          en: 'B.Sc. Software Engineering · GPA 3.33 / Social 4.0',
+          ru: 'Бакалавриат SE @ AITU · GPA 3.33 / Social 4.0',
+          kk: 'Software Engineering @ AITU · GPA 3.33 / Social 4.0',
+        },
+      },
+      {
+        name: 'java-backend',
+        status: 'Up (healthy)',
+        desc: {
+          en: 'Java 17 · Spring Boot · SQL · JUnit 5 · 27 repos',
+          ru: 'Java 17 · Spring Boot · SQL · JUnit 5 · 27 репо',
+          kk: 'Java 17 · Spring Boot · SQL · JUnit 5 · 27 репо',
+        },
+      },
+      {
+        name: 'learning-now',
+        status: 'Up (building)',
+        desc: {
+          en: 'Spring Data JPA · Hibernate · Docker',
+          ru: 'Spring Data JPA · Hibernate · Docker',
+          kk: 'Spring Data JPA · Hibernate · Docker',
+        },
+      },
+      {
+        name: 'career-status',
+        status: 'Up (open)',
+        desc: {
+          en: 'Open to Java Backend Internship · Astana / Remote',
+          ru: 'Ищу стажировку Java Backend · Астана / Удалённо',
+          kk: 'Java Backend тағылымдамасына ашық · Астана / Қашықтан',
+        },
+      },
+    ],
+    summaryHeader: {
+      en: 'MINI-RESUME · ADILZHAN KUANDYKOV',
+      ru: 'МИНИ-РЕЗЮМЕ · АДИЛЬЖАН КУАНДЫКОВ',
+      kk: 'ШАҒЫН ТҮЙІНДЕМЕ · АДИЛЬЖАН КУАНДЫКОВ',
+    },
+    copyLinkedin: { en: 'Copy LinkedIn', ru: 'Копировать LinkedIn', kk: 'LinkedIn көшіру' },
+    copied: { en: 'Copied!', ru: 'Скопировано!', kk: 'Көшірілді!' },
+    seeAll27: {
+      en: 'Run `repos` to browse all 27 public GitHub repositories.',
+      ru: 'Введи `repos`, чтобы увидеть все 27 публичных репозиториев GitHub.',
+      kk: 'Барлық 27 GitHub репозиторийін көру үшін `repos` жаз.',
+    },
     helpCommands: [
       { cmd: 'mvn test', desc: { en: 'Run animated JUnit 5 suite', ru: 'Запустить анимированные JUnit 5 тесты', kk: 'JUnit 5 тесттерін іске қосу' } },
       { cmd: 'repos [java|go|web]', desc: { en: 'Browse all 27 public GitHub repos', ru: 'Список всех 27 публичных репо GitHub', kk: 'Барлық 27 GitHub репозиторийін көру' } },

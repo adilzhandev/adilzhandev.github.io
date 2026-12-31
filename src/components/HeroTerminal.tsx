@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useImperativeHandle, forwardRef } from 'react';
-import { Maximize2, Minimize2, RotateCcw, Sparkles } from 'lucide-react';
+import { Maximize2, Minimize2, RotateCcw, Sparkles, Copy, Check } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { GITHUB_REPOS } from '../data/githubRepos';
 import { THEMES, THEME_ORDER, ThemeId, resolveThemeId } from '../data/themes';
@@ -40,11 +40,35 @@ interface HistoryEntry {
 
 const ALL_COMMANDS = [
   'help',
+  'summary',
+  'cv',
+  'resume',
+  'about',
+  'skills',
+  'exp',
+  'experience',
+  'edu',
+  'education',
+  'projects',
+  'repos',
+  'gh',
+  'certs',
+  'contact',
+  'links',
+  'facts',
+  'hobbies',
+  'api',
+  'curl',
+  'spring',
+  'docker',
   'mvn',
   'java',
   'git',
   'neofetch',
   'man',
+  'lang',
+  'theme',
+  'goto',
   'ls',
   'll',
   'cd',
@@ -52,17 +76,6 @@ const ALL_COMMANDS = [
   'cat',
   'tree',
   'grep',
-  'repos',
-  'gh',
-  'lang',
-  'projects',
-  'experience',
-  'education',
-  'skills',
-  'certs',
-  'contact',
-  'about',
-  'theme',
   'whoami',
   'uname',
   'echo',
@@ -113,6 +126,29 @@ __/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y___________|__
  |/-=|___|=    ||    ||    ||    |_____/~\\___/
   \\_/      \\O=====O=====O=====O_/      \\_/
 `;
+
+const CopyLinkedinButton: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        navigator.clipboard?.writeText(PROFILE.links.linkedin);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      }}
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] cursor-pointer hover:border-white/25"
+      style={{
+        backgroundColor: 'var(--bg-pill)',
+        borderColor: 'var(--border-subtle)',
+        color: copied ? 'var(--accent-green)' : 'var(--text-secondary)',
+      }}
+    >
+      {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+      {copied ? t(UI.terminal.copied, lang) : t(UI.terminal.copyLinkedin, lang)}
+    </button>
+  );
+};
 
 function createWelcomeEntry(lang: Lang): HistoryEntry {
   return {
@@ -171,7 +207,6 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
 
     const promptPath = cwd ? `~/${cwd}` : '~';
 
-    // Keep the welcome block dynamically translated when user toggles EN/RU/KZ
     useEffect(() => {
       setEntries((prev) =>
         prev.map((entry) => (entry.isWelcome ? createWelcomeEntry(lang) : entry))
@@ -241,7 +276,46 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           clearInterval(timer);
           setRunningAsync(false);
         }
-      }, 140);
+      }, 135);
+    };
+
+    const runSpringAnimation = (rawCmd: string, currentCwd: VfsDir) => {
+      setRunningAsync(true);
+      const lines: { text: string; color?: string; bold?: boolean }[] = [
+        { text: '  .   ____          _            __ _ _', color: 'var(--accent-green)' },
+        { text: ' /\\\\ / ___\'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\', color: 'var(--accent-green)' },
+        { text: '( ( )\\___ | \'_ | \'_| | \'_ \\/ _` | \\ \\ \\ \\', color: 'var(--accent-green)' },
+        { text: ' \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )  :: Spring Boot :: (Java 17)', color: 'var(--accent-green)' },
+        { text: `INFO  AdilzhanApplication : Starting profile for ${t(UI.hero.fullName, lang)} (@${PROFILE.handle})`, color: 'var(--text-secondary)' },
+        { text: 'INFO  TomcatWebServer     : Tomcat started on port 8080 (http)', color: 'var(--accent-secondary)' },
+        { text: `INFO  ProfileService      : Loaded 27 repos · 161+ JUnit tests · a1qa 95% · ${PROFILE.universityShort}`, color: 'var(--text-muted)' },
+        { text: `✓ 200 OK — ${t(UI.hero.availability, lang)}`, color: 'var(--accent-primary)', bold: true },
+      ];
+
+      const renderSlice = (count: number) => (
+        <div className="space-y-0.5 text-xs">
+          {lines.slice(0, count).map((l, idx) => (
+            <div
+              key={idx}
+              className={`whitespace-pre-wrap ${l.bold ? 'font-semibold pt-1' : ''}`}
+              style={{ color: l.color ?? 'var(--text-secondary)' }}
+            >
+              {l.text}
+            </div>
+          ))}
+        </div>
+      );
+
+      const id = pushEntry(rawCmd, renderSlice(1), currentCwd);
+      let step = 1;
+      const timer = setInterval(() => {
+        step++;
+        updateEntryOutput(id, renderSlice(step));
+        if (step >= lines.length) {
+          clearInterval(timer);
+          setRunningAsync(false);
+        }
+      }, 130);
     };
 
     const executeCommand = (rawInput: string) => {
@@ -262,20 +336,465 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         return;
       }
 
+      // ================= CATEGORIZED CLICKABLE HELP =================
       if (cmd === 'help' || cmd === '?') {
+        const renderGroup = (
+          title: string,
+          colorVar: string,
+          items: readonly { cmd: string; desc: { en: string; ru: string; kk: string } }[]
+        ) => (
+          <div className="space-y-1">
+            <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: colorVar }}>
+              {title}
+            </div>
+            <div className="space-y-1">
+              {items.map((item) => (
+                <div key={item.cmd} className="flex flex-wrap items-baseline gap-x-2">
+                  <button
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      if (!runningAsync) executeCommand(item.cmd);
+                    }}
+                    className="font-semibold hover:underline cursor-pointer shrink-0 text-left"
+                    style={{ color: 'var(--accent-primary)' }}
+                  >
+                    {item.cmd}
+                  </button>
+                  <span style={{ color: 'var(--text-subtle)' }}>— {t(item.desc, lang)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
         pushEntry(
           trimmed,
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs py-0.5">
-            {UI.terminal.helpCommands.map((item) => (
-              <div key={item.cmd} className="flex items-baseline gap-2">
-                <span className="font-medium shrink-0" style={{ color: 'var(--accent-primary)' }}>
-                  {item.cmd}
+          <div className="space-y-3 text-xs py-1">
+            <div style={{ color: 'var(--text-muted)' }}>{t(UI.terminal.helpHint, lang)}</div>
+            {renderGroup(t(UI.terminal.helpGroups.profile, lang), 'var(--accent-green)', UI.terminal.helpProfile)}
+            {renderGroup(t(UI.terminal.helpGroups.backend, lang), 'var(--accent-secondary)', UI.terminal.helpBackend)}
+            {renderGroup(t(UI.terminal.helpGroups.system, lang), 'var(--accent-amber)', UI.terminal.helpSystem)}
+          </div>
+        );
+        return;
+      }
+
+      // ================= PERSONAL INFO COMMANDS =================
+      if (cmd === 'summary' || cmd === 'cv' || cmd === 'resume') {
+        pushEntry(
+          trimmed,
+          <div
+            className="rounded-xl border p-3.5 my-1 space-y-2.5 text-xs"
+            style={{
+              backgroundColor: 'var(--bg-subtle-surface)',
+              borderColor: 'var(--border-hover)',
+            }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+              <span className="font-bold" style={{ color: 'var(--accent-primary)' }}>
+                {t(UI.terminal.summaryHeader, lang)}
+              </span>
+              <span style={{ color: 'var(--accent-green)' }}>● {t(PROFILE.workPreference, lang)}</span>
+            </div>
+            <div className="space-y-1.5">
+              <div>
+                <span style={{ color: 'var(--text-subtle)' }}>Role: </span>
+                <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                  {t(PROFILE.role, lang)} · {PROFILE.university} ({t(PROFILE.yearLabel, lang)})
                 </span>
-                <span style={{ color: 'var(--text-subtle)' }}>— {t(item.desc, lang)}</span>
+              </div>
+              <div>
+                <span style={{ color: 'var(--text-subtle)' }}>GPA: </span>
+                <span>
+                  {PROFILE.gpa} · Social GPA <span style={{ color: 'var(--accent-green)' }}>{PROFILE.socialGpa}</span>
+                </span>
+              </div>
+              <div>
+                <span style={{ color: 'var(--text-subtle)' }}>Experience: </span>
+                <span>
+                  a1qa (QA Automation · <span style={{ color: 'var(--accent-green)' }}>95% bugs</span>) · Abay Academy (Math)
+                </span>
+              </div>
+              <div>
+                <span style={{ color: 'var(--text-subtle)' }}>Stack: </span>
+                <span>Java 17 · Spring Boot · Go · SQL · PostgreSQL · JUnit 5 · Maven · Linux</span>
+              </div>
+              <div>
+                <span style={{ color: 'var(--text-subtle)' }}>{t(UI.about.currentlyLearning, lang)}: </span>
+                <span style={{ color: 'var(--accent-secondary)' }}>{PROFILE.currentlyLearning.join(' · ')}</span>
+              </div>
+              <div>
+                <span style={{ color: 'var(--text-subtle)' }}>Top Code: </span>
+                <span>Graph Algorithms (104 tests) · DSA from Scratch (JOL) · School System (6 GoF) · LoanDesk (Go)</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+              <a
+                href={PROFILE.links.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline font-medium"
+                style={{ color: 'var(--accent-secondary)' }}
+              >
+                LinkedIn ↗
+              </a>
+              <a
+                href={PROFILE.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline font-medium"
+                style={{ color: 'var(--accent-primary)' }}
+              >
+                GitHub (27 repos) ↗
+              </a>
+              <CopyLinkedinButton lang={lang} />
+            </div>
+          </div>
+        );
+        return;
+      }
+
+      if (cmd === 'about') {
+        pushEntry(
+          trimmed,
+          <div className="space-y-2 text-xs py-1 leading-relaxed">
+            <div className="font-semibold" style={{ color: 'var(--accent-primary)' }}>
+              {t(UI.hero.fullName, lang)} — {t(PROFILE.role, lang)}
+            </div>
+            {PROFILE.aboutParagraphs.map((p, i) => (
+              <p key={i} className="m-0" style={{ color: 'var(--text-secondary)' }}>
+                {t(p, lang)}
+              </p>
+            ))}
+            <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1" style={{ color: 'var(--text-muted)' }}>
+              <span>📍 {t(PROFILE.workPreference, lang)}</span>
+              <span>
+                🌐 {PROFILE.languages.map((l) => `${t(l.name, lang)} (${t(l.shortLevel, lang)})`).join(' · ')}
+              </span>
+            </div>
+          </div>
+        );
+        return;
+      }
+
+      if (cmd === 'skills') {
+        pushEntry(
+          trimmed,
+          <div className="space-y-2 text-xs py-1">
+            {PROFILE.skillGroups.map((g) => (
+              <div key={g.key} className="space-y-0.5">
+                <div
+                  className="font-semibold"
+                  style={{
+                    color: g.key === 'currentlyLearning' ? 'var(--accent-green)' : 'var(--accent-primary)',
+                  }}
+                >
+                  [{t(g.category, lang)}]
+                </div>
+                <div className="pl-2" style={{ color: 'var(--text-secondary)' }}>
+                  {g.items.join(' · ')}
+                </div>
               </div>
             ))}
           </div>
         );
+        return;
+      }
+
+      if (cmd === 'exp' || cmd === 'experience') {
+        pushEntry(
+          trimmed,
+          <div className="space-y-3 text-xs py-1">
+            {PROFILE.experience.map((exp) => (
+              <div key={exp.id} className="space-y-1">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    {t(exp.role, lang)}
+                  </span>
+                  <span style={{ color: 'var(--accent-primary)' }}>@ {exp.company}</span>
+                  <span style={{ color: 'var(--text-subtle)' }}>({t(exp.dates, lang)})</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {exp.metrics.map((m, idx) => (
+                    <span
+                      key={idx}
+                      className="px-1.5 py-0.5 rounded text-[11px]"
+                      style={{ backgroundColor: 'rgba(52, 211, 153, 0.1)', color: 'var(--accent-green)' }}
+                    >
+                      {t(m.label, lang)}: {t(m.value, lang)}
+                    </span>
+                  ))}
+                </div>
+                <div className="pl-2 space-y-0.5" style={{ color: 'var(--text-muted)' }}>
+                  {exp.highlights.slice(0, 2).map((h, i) => (
+                    <div key={i}>• {t(h, lang)}</div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+        return;
+      }
+
+      if (cmd === 'edu' || cmd === 'education') {
+        pushEntry(
+          trimmed,
+          <div className="space-y-1.5 text-xs py-1">
+            <div className="font-semibold" style={{ color: 'var(--accent-secondary)' }}>
+              🎓 {PROFILE.university} ({t(PROFILE.studyDates, lang)})
+            </div>
+            <div style={{ color: 'var(--text-primary)' }}>{t(PROFILE.degree, lang)}</div>
+            <div>
+              <span style={{ color: 'var(--text-subtle)' }}>{t(UI.education.academicGpa, lang)}: </span>
+              <span className="font-semibold">{PROFILE.gpa}</span>
+              <span className="mx-2" style={{ color: 'var(--text-subtle)' }}>·</span>
+              <span style={{ color: 'var(--text-subtle)' }}>{t(UI.education.socialGpa, lang)}: </span>
+              <span className="font-semibold" style={{ color: 'var(--accent-green)' }}>
+                {PROFILE.socialGpa}
+              </span>
+            </div>
+            <div style={{ color: 'var(--text-muted)' }}>
+              {t(UI.education.campusLife, lang)}: {PROFILE.activities.map((a) => t(a, lang)).join(' · ')}
+            </div>
+            <div style={{ color: 'var(--text-secondary)' }}>
+              🌐 {PROFILE.languages.map((l) => `${t(l.name, lang)} (${t(l.shortLevel, lang)})`).join(' · ')}
+            </div>
+          </div>
+        );
+        return;
+      }
+
+      if (cmd === 'projects') {
+        pushEntry(
+          trimmed,
+          <div className="space-y-2 text-xs py-1">
+            {PROFILE.projects.map((p) => (
+              <div key={p.id} className="space-y-0.5">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  {p.githubUrl ? (
+                    <a
+                      href={p.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold hover:underline"
+                      style={{ color: 'var(--accent-secondary)' }}
+                    >
+                      {t(p.name, lang)} ↗
+                    </a>
+                  ) : (
+                    <span className="font-semibold" style={{ color: 'var(--accent-primary)' }}>
+                      {t(p.name, lang)}
+                    </span>
+                  )}
+                  <span style={{ color: 'var(--accent-peach)' }}>[{t(p.category, lang)}]</span>
+                </div>
+                <div className="pl-2" style={{ color: 'var(--text-muted)' }}>
+                  {t(p.tagline, lang)}
+                </div>
+              </div>
+            ))}
+            <div className="pt-1" style={{ color: 'var(--text-subtle)' }}>
+              {t(UI.terminal.seeAll27, lang)}
+            </div>
+          </div>
+        );
+        return;
+      }
+
+      if (cmd === 'certs' || cmd === 'certifications') {
+        pushEntry(
+          trimmed,
+          <div className="space-y-2 text-xs py-1">
+            {PROFILE.certifications.map((c) => (
+              <div key={c.id} className="space-y-0.5">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span className="font-semibold" style={{ color: 'var(--accent-amber)' }}>
+                    ★ {c.name}
+                  </span>
+                  <span style={{ color: 'var(--text-subtle)' }}>
+                    ({c.issuer} · {t(c.issued, lang)})
+                  </span>
+                  <a
+                    href={c.credentialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                    style={{ color: 'var(--accent-secondary)' }}
+                  >
+                    {t(UI.education.verify, lang)} ↗
+                  </a>
+                </div>
+                {c.credentialId && (
+                  <div className="pl-3" style={{ color: 'var(--text-subtle)' }}>
+                    ID: {c.credentialId}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        );
+        return;
+      }
+
+      if (cmd === 'contact' || cmd === 'links') {
+        pushEntry(
+          trimmed,
+          <div className="space-y-1.5 text-xs py-1">
+            <div style={{ color: 'var(--accent-green)' }}>● {t(UI.hero.availability, lang)}</div>
+            <div>
+              <span style={{ color: 'var(--text-subtle)' }}>LinkedIn: </span>
+              <a
+                href={PROFILE.links.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+                style={{ color: 'var(--accent-secondary)' }}
+              >
+                {PROFILE.links.linkedin}
+              </a>
+            </div>
+            <div>
+              <span style={{ color: 'var(--text-subtle)' }}>GitHub:   </span>
+              <a
+                href={PROFILE.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+                style={{ color: 'var(--accent-primary)' }}
+              >
+                {PROFILE.links.github}
+              </a>
+            </div>
+            <div className="pt-1">
+              <CopyLinkedinButton lang={lang} />
+            </div>
+          </div>
+        );
+        return;
+      }
+
+      if (cmd === 'facts' || cmd === 'hobbies') {
+        pushEntry(
+          trimmed,
+          <div className="space-y-1.5 text-xs py-1">
+            <div className="font-semibold" style={{ color: 'var(--accent-primary)' }}>
+              {t(UI.terminal.factsTitle, lang)}
+            </div>
+            {UI.terminal.facts.map((fact, idx) => (
+              <div key={idx} style={{ color: 'var(--text-secondary)' }}>
+                {t(fact, lang)}
+              </div>
+            ))}
+          </div>
+        );
+        return;
+      }
+
+      // ================= BACKEND-FLAVORED PROFILE COMMANDS =================
+      if (cmd === 'api' || cmd === 'curl' || cmd === 'json') {
+        const jsonPayload = {
+          name: t(UI.hero.fullName, lang),
+          handle: PROFILE.handle,
+          role: t(PROFILE.role, lang),
+          university: `${PROFILE.university} (${t(PROFILE.yearLabel, lang)})`,
+          location: t(PROFILE.workPreference, lang),
+          openToWork: true,
+          stack: ['Java 17', 'Spring Boot', 'Go', 'SQL', 'PostgreSQL', 'JUnit 5', 'Maven', 'Linux'],
+          learning: PROFILE.currentlyLearning,
+          stats: {
+            junitTests: '161+',
+            a1qaBugsCaught: '95%',
+            publicRepos: GITHUB_REPOS.length,
+            gpa: PROFILE.gpa,
+            socialGpa: PROFILE.socialGpa,
+          },
+          links: {
+            github: PROFILE.links.github,
+            linkedin: PROFILE.links.linkedin,
+          },
+        };
+        pushEntry(
+          trimmed,
+          <div className="space-y-1.5 text-xs py-1">
+            <div style={{ color: 'var(--accent-green)' }}>
+              HTTP/1.1 200 OK · Content-Type: application/json
+            </div>
+            <pre
+              className="whitespace-pre-wrap leading-relaxed p-2.5 rounded-lg border"
+              style={{
+                backgroundColor: 'var(--bg-subtle-surface)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              {JSON.stringify(jsonPayload, null, 2)}
+            </pre>
+          </div>
+        );
+        return;
+      }
+
+      if (cmd === 'docker') {
+        pushEntry(
+          trimmed,
+          <div className="space-y-1.5 text-xs py-1">
+            <div className="grid grid-cols-12 gap-2 font-semibold pb-1 border-b" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-subtle)' }}>
+              <span className="col-span-4">CONTAINER</span>
+              <span className="col-span-3">STATUS</span>
+              <span className="col-span-5">DETAILS</span>
+            </div>
+            {UI.terminal.dockerRows.map((row) => (
+              <div key={row.name} className="grid grid-cols-12 gap-2 items-baseline">
+                <span className="col-span-4 font-medium truncate" style={{ color: 'var(--accent-secondary)' }}>
+                  {row.name}
+                </span>
+                <span className="col-span-3 truncate" style={{ color: 'var(--accent-green)' }}>
+                  {row.status}
+                </span>
+                <span className="col-span-5" style={{ color: 'var(--text-secondary)' }}>
+                  {t(row.desc, lang)}
+                </span>
+              </div>
+            ))}
+          </div>
+        );
+        return;
+      }
+
+      if (cmd === 'spring') {
+        runSpringAnimation(trimmed, cwd);
+        return;
+      }
+
+      if (cmd === 'goto') {
+        const target = rest.toLowerCase();
+        const map: Record<string, { id: string; label: string }> = {
+          projects: { id: 'projects', label: t(UI.nav.projects, lang) },
+          experience: { id: 'experience', label: t(UI.nav.experience, lang) },
+          exp: { id: 'experience', label: t(UI.nav.experience, lang) },
+          education: { id: 'education', label: t(UI.education.label, lang) },
+          edu: { id: 'education', label: t(UI.education.label, lang) },
+          about: { id: 'about', label: t(UI.nav.about, lang) },
+          skills: { id: 'about', label: t(UI.about.heading, lang) },
+          contact: { id: 'contact', label: t(UI.nav.contact, lang) },
+        };
+        if (map[target]) {
+          onNavigateSection(map[target].id);
+          pushEntry(
+            trimmed,
+            <div className="text-xs" style={{ color: 'var(--accent-green)' }}>
+              {t(UI.terminal.jumpedTo, lang)} <span className="font-semibold">{map[target].label}</span>
+            </div>
+          );
+        } else {
+          pushEntry(
+            trimmed,
+            <div className="text-xs" style={{ color: 'var(--accent-amber)' }}>
+              goto &lt;projects | experience | education | about | contact&gt;
+            </div>
+          );
+        }
         return;
       }
 
@@ -661,28 +1180,6 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         return;
       }
 
-      const sectionMap: Record<string, { section: string; label: string }> = {
-        projects: { section: 'projects', label: t(UI.nav.projects, lang) },
-        experience: { section: 'experience', label: t(UI.nav.experience, lang) },
-        education: { section: 'education', label: t(UI.education.label, lang) },
-        certs: { section: 'education', label: t(UI.education.certsLabel, lang) },
-        about: { section: 'about', label: t(UI.nav.about, lang) },
-        skills: { section: 'about', label: t(UI.about.heading, lang) },
-        contact: { section: 'contact', label: t(UI.nav.contact, lang) },
-      };
-
-      if (sectionMap[cmd]) {
-        const target = sectionMap[cmd];
-        onNavigateSection(target.section);
-        pushEntry(
-          trimmed,
-          <div className="text-xs" style={{ color: 'var(--accent-green)' }}>
-            {t(UI.terminal.jumpedTo, lang)} <span className="font-semibold">{target.label}</span>
-          </div>
-        );
-        return;
-      }
-
       if (cmd === 'theme' || cmd === 'themes') {
         if (!rest) {
           pushEntry(
@@ -910,6 +1407,17 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         if (found) setInput(`lang ${found}`);
         return;
       }
+      if (cmd === 'goto') {
+        const found = ['projects', 'experience', 'education', 'about', 'contact'].find((id) =>
+          id.startsWith(partial)
+        );
+        if (found) setInput(`goto ${found}`);
+        return;
+      }
+      if (cmd === 'docker') {
+        setInput('docker ps');
+        return;
+      }
       const candidates = [
         ...listDirEntries(cwd).map((e) => e.name),
         ...VIRTUAL_FILES.map((f) => f.id),
@@ -975,7 +1483,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         style={{
           backgroundColor: 'var(--bg-terminal)',
           borderColor: 'var(--border-hover)',
-          boxShadow: '0 24px 64px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255,255,255,0.03)',
+          boxShadow: 'var(--terminal-shadow)',
         }}
         onClick={() => {
           if (!vimTrapOpen) inputRef.current?.focus();
@@ -1109,7 +1617,7 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           }}
         >
           <Sparkles className="w-3 h-3 shrink-0 mr-0.5" style={{ color: 'var(--accent-primary)' }} />
-          {['mvn test', 'repos', 'git log', 'neofetch', 'sudo hire-me', 'help'].map((cmd) => (
+          {['help', 'summary', 'about', 'skills', 'exp', 'projects', 'api', 'mvn test'].map((cmd) => (
             <button
               key={cmd}
               onClick={(e) => {
@@ -1118,9 +1626,12 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
               }}
               className="px-2 sm:px-2.5 py-1 rounded-full border text-[10px] sm:text-[11px] shrink-0 transition-all cursor-pointer hover:border-white/25"
               style={{
-                backgroundColor: 'var(--bg-pill)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-secondary)',
+                backgroundColor:
+                  cmd === 'help'
+                    ? 'color-mix(in srgb, var(--accent-primary) 16%, transparent)'
+                    : 'var(--bg-pill)',
+                borderColor: cmd === 'help' ? 'var(--border-accent)' : 'var(--border-subtle)',
+                color: cmd === 'help' ? 'var(--accent-primary)' : 'var(--text-secondary)',
               }}
             >
               {cmd}
