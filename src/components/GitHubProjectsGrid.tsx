@@ -3,8 +3,6 @@ import {
   Search,
   Github,
   ExternalLink,
-  ChevronDown,
-  ChevronUp,
   FolderGit2,
 } from 'lucide-react';
 import {
@@ -16,8 +14,6 @@ import {
 } from '../data/githubRepos';
 import { Lang, UI, t } from '../data/i18n';
 
-const INITIAL_VISIBLE = 9;
-
 interface GitHubProjectsGridProps {
   lang: Lang;
 }
@@ -25,7 +21,6 @@ interface GitHubProjectsGridProps {
 export const GitHubProjectsGrid: React.FC<GitHubProjectsGridProps> = ({ lang }) => {
   const [activeCategory, setActiveCategory] = useState<'All' | RepoCategory>('All');
   const [query, setQuery] = useState('');
-  const [expanded, setExpanded] = useState(false);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { All: GITHUB_REPOS.length };
@@ -53,9 +48,7 @@ export const GitHubProjectsGrid: React.FC<GitHubProjectsGridProps> = ({ lang }) 
     });
   }, [activeCategory, query, lang]);
 
-  const shouldCollapse = activeCategory === 'All' && !query.trim() && !expanded;
-  const visibleRepos = shouldCollapse ? filtered.slice(0, INITIAL_VISIBLE) : filtered;
-  const hasMore = shouldCollapse && filtered.length > INITIAL_VISIBLE;
+  const visibleRepos = filtered;
 
   return (
     <div className="pt-8 space-y-6">
@@ -113,7 +106,6 @@ export const GitHubProjectsGrid: React.FC<GitHubProjectsGridProps> = ({ lang }) 
               key={cat}
               onClick={() => {
                 setActiveCategory(cat);
-                setExpanded(false);
               }}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-medium transition-all cursor-pointer"
               style={{
@@ -245,33 +237,6 @@ export const GitHubProjectsGrid: React.FC<GitHubProjectsGridProps> = ({ lang }) 
               </div>
             </article>
           ))}
-        </div>
-      )}
-
-      {/* Expand / Collapse All Toggle */}
-      {activeCategory === 'All' && !query.trim() && filtered.length > INITIAL_VISIBLE && (
-        <div className="flex justify-center pt-2">
-          <button
-            onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border text-xs sm:text-sm font-medium transition-all cursor-pointer hover:border-white/25"
-            style={{
-              backgroundColor: 'var(--bg-pill)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            {hasMore ? (
-              <>
-                {t(UI.projects.showAllPrefix, lang)} {filtered.length} {t(UI.projects.showAllSuffix, lang)}
-                <ChevronDown className="w-4 h-4" />
-              </>
-            ) : (
-              <>
-                {t(UI.projects.showFewer, lang)}
-                <ChevronUp className="w-4 h-4" />
-              </>
-            )}
-          </button>
         </div>
       )}
     </div>
