@@ -25,6 +25,7 @@ import { CommandMenu } from './components/CommandMenu';
 import { GitHubProjectsGrid } from './components/GitHubProjectsGrid';
 import { PortraitCard } from './components/PortraitCard';
 import { GraphCursorTrail } from './components/GraphCursorTrail';
+import { ScrollProgressBar, Reveal, SpotlightCard, AnimatedNumber } from './components/Motion';
 
 const THEME_STORAGE_KEY = 'adilzhandev-minimal-theme';
 const LANG_STORAGE_KEY = 'adilzhandev-lang';
@@ -60,6 +61,7 @@ export function App() {
   const [terminalModalOpen, setTerminalModalOpen] = useState(false);
   const [glitchActive, setGlitchActive] = useState(false);
   const [cursorTrailEnabled, setCursorTrailEnabled] = useState(true);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const [copiedCert, setCopiedCert] = useState<string | null>(null);
 
   const heroTerminalRef = useRef<HeroTerminalHandle>(null);
@@ -99,6 +101,35 @@ export function App() {
       // ignore
     }
   }, [lang]);
+
+  // Track active nav section while scrolling
+  useEffect(() => {
+    const ids = ['projects', 'experience', 'about', 'contact'];
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    if (!els.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.2, 0.4] }
+    );
+    els.forEach((el) => observer.observe(el));
+
+    const onScrollTop = () => {
+      if (window.scrollY < 260) setActiveSection(null);
+    };
+    window.addEventListener('scroll', onScrollTop, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScrollTop);
+    };
+  }, []);
 
   const handleNavigateSection = useCallback((sectionId: string) => {
     setTerminalModalOpen(false);
@@ -152,13 +183,16 @@ export function App() {
       className={`min-h-screen relative overflow-x-clip ${glitchActive ? 'glitch-active' : ''}`}
       style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}
     >
+      {/* Top Gradient Scroll Progress Bar */}
+      <ScrollProgressBar />
+
       {/* Interactive Graph Constellation Cursor Trail (desktop only) */}
       <GraphCursorTrail theme={theme} enabled={cursorTrailEnabled} />
 
-      {/* Subtle Ambient Top Glow + Fading Dot Grid */}
+      {/* Subtle Breathing Ambient Top Glow + Fading Dot Grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[560px] z-0"
+        className="animate-ambient pointer-events-none fixed inset-x-0 top-0 h-[560px] z-0"
         style={{
           background:
             'radial-gradient(ellipse 60% 50% at 50% -10%, var(--glow-top), transparent 72%), radial-gradient(ellipse 40% 40% at 85% 15%, var(--glow-side), transparent 70%)',
@@ -175,6 +209,7 @@ export function App() {
         onLangChange={setLang}
         theme={theme}
         onToggleLightDark={handleToggleLightDark}
+        activeSection={activeSection}
         onOpenCommandMenu={() => setCommandMenuOpen(true)}
         onOpenTerminalModal={() => setTerminalModalOpen(true)}
       />
@@ -186,8 +221,9 @@ export function App() {
           <div className="min-w-0 lg:col-span-6 space-y-6 sm:space-y-7">
             {/* Availability Pill */}
             <div
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[11px] sm:text-xs font-medium max-w-full"
+              className="animate-hero-in inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[11px] sm:text-xs font-medium max-w-full"
               style={{
+                animationDelay: '40ms',
                 backgroundColor: 'var(--bg-pill)',
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-secondary)',
@@ -207,14 +243,14 @@ export function App() {
             </div>
 
             {/* Display Heading */}
-            <div className="space-y-4">
+            <div className="space-y-4 animate-hero-in" style={{ animationDelay: '120ms' }}>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.3rem] font-extrabold tracking-tight leading-[1.2]">
                 {t(UI.hero.greetingPrefix, lang)}{' '}
                 <span
-                  className="bg-clip-text text-transparent pb-2 -mb-2 pr-1.5 -mr-1.5 box-decoration-clone"
+                  className="animate-gradient-text bg-clip-text text-transparent pb-2 -mb-2 pr-1.5 -mr-1.5 box-decoration-clone"
                   style={{
                     backgroundImage:
-                      'linear-gradient(110deg, var(--text-primary) 20%, var(--accent-primary) 75%, var(--accent-secondary) 100%)',
+                      'linear-gradient(110deg, var(--text-primary) 15%, var(--accent-primary) 55%, var(--accent-secondary) 85%, var(--accent-primary) 100%)',
                   }}
                 >
                   {t(UI.hero.fullName, lang)}
@@ -246,10 +282,10 @@ export function App() {
             </div>
 
             {/* Primary & Secondary Actions */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="animate-hero-in flex flex-wrap items-center gap-3 pt-1" style={{ animationDelay: '210ms' }}>
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:opacity-90"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:opacity-90 active:scale-[0.97]"
                 style={{
                   backgroundColor: 'var(--text-primary)',
                   color: 'var(--bg-page)',
@@ -305,7 +341,7 @@ export function App() {
           </div>
 
           {/* Right: Sleek Interactive Hero Terminal Card */}
-          <div className="min-w-0 lg:col-span-6 relative">
+          <div className="animate-hero-in min-w-0 lg:col-span-6 relative" style={{ animationDelay: '240ms' }}>
             <div
               aria-hidden="true"
               className="absolute -inset-4 rounded-3xl blur-2xl opacity-55 pointer-events-none"
@@ -334,63 +370,65 @@ export function App() {
         {/* ================= IMPACT NUMBERS ================= */}
         <section className="pb-24">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {PROFILE.heroMetrics.map((m) => (
-              <div
-                key={m.value}
-                className="min-w-0 surface-card rounded-2xl border p-5 transition-colors"
-              >
-                <div
-                  className="font-display text-2xl sm:text-3xl font-bold tracking-tight"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {m.value}
-                </div>
-                <div className="text-sm font-medium mt-1" style={{ color: 'var(--text-secondary)' }}>
-                  {t(m.label, lang)}
-                </div>
-                <div className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--text-subtle)' }}>
-                  {t(m.detail, lang)}
-                </div>
-              </div>
+            {PROFILE.heroMetrics.map((m, idx) => (
+              <Reveal key={m.value} delay={idx * 70}>
+                <SpotlightCard className="min-w-0 h-full rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5">
+                  <div
+                    className="font-display text-2xl sm:text-3xl font-bold tracking-tight"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    <AnimatedNumber value={m.value} />
+                  </div>
+                  <div className="text-sm font-medium mt-1" style={{ color: 'var(--text-secondary)' }}>
+                    {t(m.label, lang)}
+                  </div>
+                  <div className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--text-subtle)' }}>
+                    {t(m.detail, lang)}
+                  </div>
+                </SpotlightCard>
+              </Reveal>
             ))}
           </div>
         </section>
 
         {/* ================= SELECTED PROJECTS ================= */}
         <section id="projects" className="scroll-mt-24 pb-28 space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <span
-                className="font-mono-code text-xs uppercase tracking-widest"
-                style={{ color: 'var(--accent-primary)' }}
+          <Reveal>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-2">
+                <span
+                  className="font-mono-code text-xs uppercase tracking-widest"
+                  style={{ color: 'var(--accent-primary)' }}
+                >
+                  {t(UI.projects.eyebrow, lang)}
+                </span>
+                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+                  {t(UI.projects.heading, lang)}
+                </h2>
+                <p className="text-sm sm:text-base max-w-xl" style={{ color: 'var(--text-muted)' }}>
+                  {t(UI.projects.subtitle, lang)}
+                </p>
+              </div>
+              <a
+                href={PROFILE.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-medium hover:underline shrink-0"
+                style={{ color: 'var(--accent-secondary)' }}
               >
-                {t(UI.projects.eyebrow, lang)}
-              </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-                {t(UI.projects.heading, lang)}
-              </h2>
-              <p className="text-sm sm:text-base max-w-xl" style={{ color: 'var(--text-muted)' }}>
-                {t(UI.projects.subtitle, lang)}
-              </p>
+                {t(UI.projects.allReposLink, lang)}
+                <ArrowUpRight className="w-4 h-4" />
+              </a>
             </div>
-            <a
-              href={PROFILE.links.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-medium hover:underline shrink-0"
-              style={{ color: 'var(--accent-secondary)' }}
-            >
-              {t(UI.projects.allReposLink, lang)}
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-          </div>
+          </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {PROFILE.projects.map((project) => (
-              <article
-                key={project.id}
-                className="min-w-0 group surface-card rounded-2xl border p-5 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-0.5"
-              >
+            {PROFILE.projects.map((project, idx) => (
+              <Reveal key={project.id} delay={idx * 80} className="min-w-0 flex">
+                <SpotlightCard
+                  as="article"
+                  className="min-w-0 w-full group rounded-2xl border p-5 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-300 hover:-translate-y-1"
+                >
                 <div className="space-y-4 min-w-0">
                   {/* Top Meta */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -498,7 +536,7 @@ export function App() {
                     {project.isJavaMaven && (
                       <button
                         onClick={() => handleRunInTerminal('mvn test', true)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-mono-code text-[11px] transition-all cursor-pointer hover:border-white/25"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-mono-code text-[11px] transition-all cursor-pointer active:scale-[0.96]"
                         style={{
                           backgroundColor: 'var(--bg-pill)',
                           borderColor: 'var(--border-subtle)',
@@ -511,7 +549,8 @@ export function App() {
                     )}
                   </div>
                 </div>
-              </article>
+                </SpotlightCard>
+              </Reveal>
             ))}
           </div>
 
@@ -521,24 +560,24 @@ export function App() {
 
         {/* ================= EXPERIENCE ================= */}
         <section id="experience" className="scroll-mt-24 pb-24 space-y-10">
-          <div className="space-y-2">
-            <span
-              className="font-mono-code text-xs uppercase tracking-widest"
-              style={{ color: 'var(--accent-primary)' }}
-            >
-              {t(UI.experience.eyebrow, lang)}
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-              {t(UI.experience.heading, lang)}
-            </h2>
-          </div>
+          <Reveal>
+            <div className="space-y-2">
+              <span
+                className="font-mono-code text-xs uppercase tracking-widest"
+                style={{ color: 'var(--accent-primary)' }}
+              >
+                {t(UI.experience.eyebrow, lang)}
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+                {t(UI.experience.heading, lang)}
+              </h2>
+            </div>
+          </Reveal>
 
           <div className="space-y-5">
-            {PROFILE.experience.map((exp) => (
-              <div
-                key={exp.id}
-                className="surface-card rounded-2xl border p-5 sm:p-7 transition-colors"
-              >
+            {PROFILE.experience.map((exp, idx) => (
+              <Reveal key={exp.id} delay={idx * 90}>
+                <SpotlightCard className="rounded-2xl border p-5 sm:p-7 transition-all duration-300">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                   {/* Left Metadata */}
                   <div className="min-w-0 lg:col-span-4 space-y-2">
@@ -609,18 +648,20 @@ export function App() {
                     </div>
                   </div>
                 </div>
-              </div>
+                </SpotlightCard>
+              </Reveal>
             ))}
           </div>
         </section>
 
         {/* ================= EDUCATION & CERTIFICATIONS ================= */}
         <section id="education" className="scroll-mt-24 pb-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Education Card */}
-            <div
-              className="min-w-0 lg:col-span-6 surface-card rounded-2xl border p-5 sm:p-7 flex flex-col justify-between gap-6"
-            >
+          <Reveal>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Education Card */}
+              <SpotlightCard
+                className="min-w-0 lg:col-span-6 rounded-2xl border p-5 sm:p-7 flex flex-col justify-between gap-6"
+              >
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-2 font-mono-code text-xs uppercase tracking-wider" style={{ color: 'var(--accent-secondary)' }}>
@@ -695,12 +736,12 @@ export function App() {
                   </span>
                 ))}
               </div>
-            </div>
+              </SpotlightCard>
 
-            {/* Certifications Card */}
-            <div
-              className="min-w-0 lg:col-span-6 surface-card rounded-2xl border p-5 sm:p-7 space-y-5"
-            >
+              {/* Certifications Card */}
+              <SpotlightCard
+                className="min-w-0 lg:col-span-6 rounded-2xl border p-5 sm:p-7 space-y-5"
+              >
               <div className="inline-flex items-center gap-2 font-mono-code text-xs uppercase tracking-wider" style={{ color: 'var(--accent-amber)' }}>
                 <Award className="w-4 h-4" />
                 {t(UI.education.certsLabel, lang)}
@@ -766,25 +807,29 @@ export function App() {
                   </div>
                 ))}
               </div>
+              </SpotlightCard>
             </div>
-          </div>
+          </Reveal>
         </section>
 
         {/* ================= ABOUT & TECH STACK ================= */}
         <section id="about" className="scroll-mt-24 pb-28 space-y-10">
-          <div className="space-y-2">
-            <span
-              className="font-mono-code text-xs uppercase tracking-widest"
-              style={{ color: 'var(--accent-primary)' }}
-            >
-              {t(UI.about.eyebrow, lang)}
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-              {t(UI.about.heading, lang)}
-            </h2>
-          </div>
+          <Reveal>
+            <div className="space-y-2">
+              <span
+                className="font-mono-code text-xs uppercase tracking-widest"
+                style={{ color: 'var(--accent-primary)' }}
+              >
+                {t(UI.about.eyebrow, lang)}
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+                {t(UI.about.heading, lang)}
+              </h2>
+            </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <Reveal delay={80}>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left: Studio Portrait Photo */}
             <div className="min-w-0 lg:col-span-5 space-y-6">
               <PortraitCard lang={lang} />
@@ -831,9 +876,9 @@ export function App() {
                 {PROFILE.skillGroups
                   .filter((g) => g.key !== 'currentlyLearning')
                   .map((group) => (
-                    <div
+                    <SpotlightCard
                       key={group.key}
-                      className="surface-card rounded-2xl border p-5 space-y-3.5"
+                      className="rounded-2xl border p-5 space-y-3.5 transition-all duration-300"
                     >
                       <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                         {t(group.category, lang)}
@@ -853,18 +898,20 @@ export function App() {
                           </span>
                         ))}
                       </div>
-                    </div>
+                    </SpotlightCard>
                   ))}
               </div>
             </div>
-          </div>
+            </div>
+          </Reveal>
         </section>
 
         {/* ================= CONTACT CTA ================= */}
         <section id="contact" className="scroll-mt-24 pb-20">
-          <div
-            className="surface-card rounded-3xl border p-8 sm:p-12 text-center relative overflow-hidden space-y-6"
-          >
+          <Reveal>
+            <SpotlightCard
+              className="rounded-3xl border p-8 sm:p-12 text-center space-y-6"
+            >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-70"
@@ -957,7 +1004,8 @@ export function App() {
                 sudo hire-me
               </button>
             </div>
-          </div>
+            </SpotlightCard>
+          </Reveal>
         </section>
       </main>
 

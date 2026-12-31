@@ -13,6 +13,7 @@ import {
   RepoCategory,
 } from '../data/githubRepos';
 import { Lang, UI, t } from '../data/i18n';
+import { SpotlightCard, Reveal } from './Motion';
 
 interface GitHubProjectsGridProps {
   lang: Lang;
@@ -51,7 +52,7 @@ export const GitHubProjectsGrid: React.FC<GitHubProjectsGridProps> = ({ lang }) 
   const visibleRepos = filtered;
 
   return (
-    <div className="pt-8 space-y-6">
+    <Reveal className="pt-8 space-y-6">
       {/* Sub-header + Search */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
@@ -146,9 +147,10 @@ export const GitHubProjectsGrid: React.FC<GitHubProjectsGridProps> = ({ lang }) 
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {visibleRepos.map((repo) => (
-            <article
+            <SpotlightCard
+              as="article"
               key={repo.name}
-              className="min-w-0 surface-card rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5"
+              className="min-w-0 rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-all duration-300 hover:-translate-y-1"
             >
               <div className="space-y-2.5 min-w-0">
                 <div className="flex items-center justify-between gap-2">
@@ -231,10 +233,10 @@ export const GitHubProjectsGrid: React.FC<GitHubProjectsGridProps> = ({ lang }) 
                   </a>
                 )}
               </div>
-            </article>
+            </SpotlightCard>
           ))}
         </div>
       )}
-    </div>
+    </Reveal>
   );
 };

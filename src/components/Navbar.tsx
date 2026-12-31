@@ -9,6 +9,7 @@ interface NavbarProps {
   onLangChange: (lang: Lang) => void;
   theme: ThemeId;
   onToggleLightDark: () => void;
+  activeSection: string | null;
   onOpenCommandMenu: () => void;
   onOpenTerminalModal: () => void;
 }
@@ -18,6 +19,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onLangChange,
   theme,
   onToggleLightDark,
+  activeSection,
   onOpenCommandMenu,
   onOpenTerminalModal,
 }) => {
@@ -56,23 +58,37 @@ export const Navbar: React.FC<NavbarProps> = ({
           />
         </a>
 
-        {/* Clean Center Navigation */}
+        {/* Clean Center Navigation with Active Section Indicator */}
         <nav className="hidden lg:flex items-center gap-7 text-sm font-medium">
           {[
-            { href: '#projects', label: t(UI.nav.projects, lang) },
-            { href: '#experience', label: t(UI.nav.experience, lang) },
-            { href: '#about', label: t(UI.nav.about, lang) },
-            { href: '#contact', label: t(UI.nav.contact, lang) },
-          ].map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="transition-colors hover:opacity-100 opacity-75 whitespace-nowrap"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {link.label}
-            </a>
-          ))}
+            { id: 'projects', href: '#projects', label: t(UI.nav.projects, lang) },
+            { id: 'experience', href: '#experience', label: t(UI.nav.experience, lang) },
+            { id: 'about', href: '#about', label: t(UI.nav.about, lang) },
+            { id: 'contact', href: '#contact', label: t(UI.nav.contact, lang) },
+          ].map((link) => {
+            const isActive = activeSection === link.id;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                className="relative py-1 transition-all whitespace-nowrap"
+                style={{
+                  color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
+                }}
+              >
+                {link.label}
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full transition-all duration-300 origin-center"
+                  style={{
+                    backgroundColor: 'var(--accent-primary)',
+                    transform: isActive ? 'scaleX(1)' : 'scaleX(0)',
+                    opacity: isActive ? 1 : 0,
+                  }}
+                />
+              </a>
+            );
+          })}
         </nav>
 
         {/* Right Actions: Language Switcher + Light/Dark Toggle + Search + CLI + Social */}

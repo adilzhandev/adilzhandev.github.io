@@ -29,6 +29,7 @@
 
   --glow-top: rgba(139, 92, 246, 0.14);
   --glow-side: rgba(56, 189, 248, 0.09);
+  --spotlight-color: rgba(167, 139, 250, 0.14);
   --hero-dot: rgba(255, 255, 255, 0.08);
   --card-shadow: none;
   --terminal-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.03);
@@ -64,6 +65,7 @@
 
   --glow-top: rgba(124, 58, 237, 0.10);
   --glow-side: rgba(2, 132, 199, 0.08);
+  --spotlight-color: rgba(124, 58, 237, 0.085);
   --hero-dot: rgba(15, 23, 42, 0.11);
   --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -16px rgba(15, 23, 42, 0.10);
   --terminal-shadow: 0 22px 54px -18px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.04);
@@ -99,6 +101,7 @@
 
   --glow-top: rgba(203, 166, 247, 0.13);
   --glow-side: rgba(137, 180, 250, 0.09);
+  --spotlight-color: rgba(203, 166, 247, 0.13);
   --hero-dot: rgba(205, 214, 244, 0.08);
   --card-shadow: none;
   --terminal-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(205, 214, 244, 0.04);
@@ -134,6 +137,7 @@
 
   --glow-top: rgba(122, 162, 247, 0.14);
   --glow-side: rgba(187, 154, 247, 0.1);
+  --spotlight-color: rgba(122, 162, 247, 0.14);
   --hero-dot: rgba(192, 202, 245, 0.08);
   --card-shadow: none;
   --terminal-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(192, 202, 245, 0.04);
@@ -169,6 +173,7 @@
 
   --glow-top: rgba(254, 128, 25, 0.11);
   --glow-side: rgba(250, 189, 47, 0.08);
+  --spotlight-color: rgba(254, 128, 25, 0.12);
   --hero-dot: rgba(235, 219, 178, 0.08);
   --card-shadow: none;
   --terminal-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(235, 219, 178, 0.04);
@@ -204,6 +209,7 @@
 
   --glow-top: rgba(0, 255, 102, 0.12);
   --glow-side: rgba(0, 229, 160, 0.08);
+  --spotlight-color: rgba(0, 255, 102, 0.12);
   --hero-dot: rgba(0, 255, 102, 0.1);
   --card-shadow: none;
   --terminal-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 255, 102, 0.08);
@@ -247,6 +253,111 @@ body {
 
 .surface-card:hover {
   border-color: var(--border-hover);
+}
+
+/* Linear/Vercel cursor spotlight inside cards */
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spotlight-color),
+    transparent 65%
+  );
+  z-index: 0;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Scroll reveal transitions */
+.reveal-block {
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Hero entrance cascade */
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-in {
+  animation: hero-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Living gradient shimmer on hero name */
+@keyframes gradient-flow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-gradient-text {
+  background-size: 200% 200%;
+  animation: gradient-flow 7s ease-in-out infinite;
+}
+
+/* Gentle breathing ambient top glow */
+@keyframes ambient-breathe {
+  0%, 100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.045);
+  }
+}
+
+.animate-ambient {
+  animation: ambient-breathe 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-hidden,
+  .reveal-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .animate-hero-in,
+  .animate-gradient-text,
+  .animate-ambient {
+    animation: none !important;
+  }
 }
 
 /* Subtle ambient hero dot-grid that fades smoothly in both dark & light themes */
