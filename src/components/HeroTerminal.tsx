@@ -127,13 +127,17 @@ __/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y___________|__
   \\_/      \\O=====O=====O=====O_/      \\_/
 `;
 
-const CopyLinkedinButton: React.FC<{ lang: Lang }> = ({ lang }) => {
+const CopyContactButton: React.FC<{ label: string; copiedLabel: string; value: string }> = ({
+  label,
+  copiedLabel,
+  value,
+}) => {
   const [copied, setCopied] = useState(false);
   return (
     <button
       onClick={(e) => {
         e.stopPropagation();
-        navigator.clipboard?.writeText(PROFILE.links.linkedin);
+        navigator.clipboard?.writeText(value);
         setCopied(true);
         setTimeout(() => setCopied(false), 1800);
       }}
@@ -145,7 +149,7 @@ const CopyLinkedinButton: React.FC<{ lang: Lang }> = ({ lang }) => {
       }}
     >
       {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-      {copied ? t(UI.terminal.copied, lang) : t(UI.terminal.copyLinkedin, lang)}
+      {copied ? copiedLabel : label}
     </button>
   );
 };
@@ -430,6 +434,20 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
             </div>
             <div className="flex flex-wrap items-center gap-3 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
               <a
+                href={`mailto:${PROFILE.links.email}`}
+                className="underline font-medium"
+                style={{ color: 'var(--accent-green)' }}
+              >
+                {PROFILE.links.email}
+              </a>
+              <a
+                href={PROFILE.links.phoneHref}
+                className="underline font-medium"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                {PROFILE.links.phone}
+              </a>
+              <a
                 href={PROFILE.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -445,9 +463,8 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
                 className="underline font-medium"
                 style={{ color: 'var(--accent-primary)' }}
               >
-                GitHub (27 repos) ↗
+                GitHub (27) ↗
               </a>
-              <CopyLinkedinButton lang={lang} />
             </div>
           </div>
         );
@@ -643,6 +660,26 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           <div className="space-y-1.5 text-xs py-1">
             <div style={{ color: 'var(--accent-green)' }}>● {t(UI.hero.availability, lang)}</div>
             <div>
+              <span style={{ color: 'var(--text-subtle)' }}>Email:    </span>
+              <a
+                href={`mailto:${PROFILE.links.email}`}
+                className="underline"
+                style={{ color: 'var(--accent-green)' }}
+              >
+                {PROFILE.links.email}
+              </a>
+            </div>
+            <div>
+              <span style={{ color: 'var(--text-subtle)' }}>Phone:    </span>
+              <a
+                href={PROFILE.links.phoneHref}
+                className="underline"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                {PROFILE.links.phone}
+              </a>
+            </div>
+            <div>
               <span style={{ color: 'var(--text-subtle)' }}>LinkedIn: </span>
               <a
                 href={PROFILE.links.linkedin}
@@ -666,8 +703,17 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
                 {PROFILE.links.github}
               </a>
             </div>
-            <div className="pt-1">
-              <CopyLinkedinButton lang={lang} />
+            <div className="flex flex-wrap gap-2 pt-1">
+              <CopyContactButton
+                label={lang === 'ru' ? 'Копировать Email' : lang === 'kk' ? 'Email көшіру' : 'Copy Email'}
+                copiedLabel={t(UI.terminal.copied, lang)}
+                value={PROFILE.links.email}
+              />
+              <CopyContactButton
+                label={lang === 'ru' ? 'Копировать телефон' : lang === 'kk' ? 'Нөмірді көшіру' : 'Copy Phone'}
+                copiedLabel={t(UI.terminal.copied, lang)}
+                value={PROFILE.links.phone}
+              />
             </div>
           </div>
         );
@@ -709,7 +755,9 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
             gpa: PROFILE.gpa,
             socialGpa: PROFILE.socialGpa,
           },
-          links: {
+          contact: {
+            email: PROFILE.links.email,
+            phone: PROFILE.links.phone,
             github: PROFILE.links.github,
             linkedin: PROFILE.links.linkedin,
           },
@@ -1307,13 +1355,27 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
             </div>
             <div className="flex flex-wrap gap-3 pt-0.5">
               <a
+                href={`mailto:${PROFILE.links.email}`}
+                className="underline font-medium"
+                style={{ color: 'var(--accent-green)' }}
+              >
+                {PROFILE.links.email}
+              </a>
+              <a
+                href={PROFILE.links.phoneHref}
+                className="underline font-medium"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                {PROFILE.links.phone}
+              </a>
+              <a
                 href={PROFILE.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline font-medium"
                 style={{ color: 'var(--accent-secondary)' }}
               >
-                {t(UI.contact.linkedinCta, lang)} →
+                LinkedIn →
               </a>
               <a
                 href={PROFILE.links.github}

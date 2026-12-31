@@ -234,6 +234,28 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
 
     const linkItems: MenuItem[] = [
       {
+        id: 'link:email',
+        group: 'Links',
+        title: `Email · ${PROFILE.links.email}`,
+        subtitle: 'mailto:251581@astanait.edu.kz',
+        keywords: 'email mail почта пошта astanait contact',
+        action: () => {
+          window.location.href = `mailto:${PROFILE.links.email}`;
+          onClose();
+        },
+      },
+      {
+        id: 'link:phone',
+        group: 'Links',
+        title: `Phone · ${PROFILE.links.phone}`,
+        subtitle: 'Call / WhatsApp / Telegram',
+        keywords: 'phone call телефон нөмір contact +77772706329',
+        action: () => {
+          window.location.href = PROFILE.links.phoneHref;
+          onClose();
+        },
+      },
+      {
         id: 'link:github',
         group: 'Links',
         title: 'GitHub',

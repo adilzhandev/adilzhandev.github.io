@@ -96,11 +96,13 @@ export const PROFILE = {
     { en: 'Chess', ru: 'Шахматы', kk: 'Шахмат' },
   ] as LocalizedText[],
 
-  // Public contact links (feel free to add email, telegram, or resumeUrl anytime!)
+  // Public contact links
   links: {
     github: 'https://github.com/adilzhandev',
     linkedin: 'https://www.linkedin.com/in/adilzhandev/',
-    email: '' as string,
+    email: '251581@astanait.edu.kz',
+    phone: '+7 777 270 63 29',
+    phoneHref: 'tel:+77772706329',
     telegram: '' as string,
     resumeUrl: '' as string,
   },

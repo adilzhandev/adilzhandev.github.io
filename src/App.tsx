@@ -13,6 +13,8 @@ import {
   Copy,
   Check,
   X,
+  Mail,
+  Phone,
 } from 'lucide-react';
 import { PROFILE } from './data/profile';
 import { THEMES, THEME_ORDER, ThemeId } from './data/themes';
@@ -882,23 +884,50 @@ export function App() {
 
             <div className="relative flex flex-wrap items-center justify-center gap-3 pt-2">
               <a
-                href={PROFILE.links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`mailto:${PROFILE.links.email}`}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold transition-all hover:opacity-90"
                 style={{
                   backgroundColor: 'var(--text-primary)',
                   color: 'var(--bg-page)',
                 }}
               >
-                <Linkedin className="w-4 h-4" />
+                <Mail className="w-4 h-4" />
+                {PROFILE.links.email}
+              </a>
+              <a
+                href={PROFILE.links.phoneHref}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full border text-sm font-medium font-mono-code transition-colors hover:opacity-90"
+                style={{
+                  backgroundColor: 'var(--bg-pill)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <Phone className="w-4 h-4" style={{ color: 'var(--accent-green)' }} />
+                {PROFILE.links.phone}
+              </a>
+            </div>
+
+            <div className="relative flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={PROFILE.links.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border text-sm font-medium transition-colors"
+                style={{
+                  backgroundColor: 'var(--bg-pill)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <Linkedin className="w-4 h-4" style={{ color: 'var(--accent-secondary)' }} />
                 {t(UI.contact.linkedinCta, lang)}
               </a>
               <a
                 href={PROFILE.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full border text-sm font-medium transition-colors hover:border-white/25"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border text-sm font-medium transition-colors"
                 style={{
                   backgroundColor: 'var(--bg-pill)',
                   borderColor: 'var(--border-subtle)',
@@ -910,7 +939,7 @@ export function App() {
               </a>
               <button
                 onClick={() => handleRunInTerminal('sudo hire-me', true)}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full border font-mono-code text-xs transition-colors cursor-pointer hover:border-white/25"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border font-mono-code text-xs transition-colors cursor-pointer"
                 style={{
                   backgroundColor: 'var(--bg-pill)',
                   borderColor: 'var(--border-subtle)',

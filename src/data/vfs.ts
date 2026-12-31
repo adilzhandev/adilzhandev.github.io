@@ -118,6 +118,8 @@ export function getPlaintextFileContent(fileId: FileId, lang: Lang = 'en'): stri
         '',
         t(PROFILE.aboutParagraphs[0], lang),
         '',
+        `Email:    ${PROFILE.links.email}`,
+        `Phone:    ${PROFILE.links.phone}`,
         `GitHub:   ${PROFILE.links.github}`,
         `LinkedIn: ${PROFILE.links.linkedin}`,
       ].join('\n');
@@ -192,6 +194,8 @@ export function getPlaintextFileContent(fileId: FileId, lang: Lang = 'en'): stri
         '#!/usr/bin/env bash',
         `# ${t(UI.hero.fullName, lang)} (@${PROFILE.handle})`,
         `echo "Status:   ${t(PROFILE.workPreference, lang)}"`,
+        `echo "Email:    ${PROFILE.links.email}"`,
+        `echo "Phone:    ${PROFILE.links.phone}"`,
         `echo "GitHub:   ${PROFILE.links.github}"`,
         `echo "LinkedIn: ${PROFILE.links.linkedin}"`,
       ].join('\n');
