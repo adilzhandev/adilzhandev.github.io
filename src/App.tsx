@@ -203,10 +203,10 @@ export function App() {
 
             {/* Display Heading */}
             <div className="space-y-4">
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.3rem] font-extrabold tracking-tight leading-[1.08]">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.3rem] font-extrabold tracking-tight leading-[1.2]">
                 {t(UI.hero.greetingPrefix, lang)}{' '}
                 <span
-                  className="bg-clip-text text-transparent"
+                  className="bg-clip-text text-transparent pb-2 -mb-2 box-decoration-clone"
                   style={{
                     backgroundImage:
                       'linear-gradient(110deg, var(--text-primary) 20%, var(--accent-primary) 75%, var(--accent-secondary) 100%)',
