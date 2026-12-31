@@ -92,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onOpenCommandMenu}
             title={t(UI.nav.searchTitle, lang)}
-            className="inline-flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 rounded-full border text-xs transition-all cursor-pointer hover:border-white/20"
+            className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full border text-xs transition-all cursor-pointer hover:border-white/20"
             style={{
               backgroundColor: 'var(--bg-pill)',
               borderColor: 'var(--border-subtle)',
@@ -100,16 +100,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
           >
             <Search className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">{t(UI.nav.search, lang)}</span>
-            <kbd
-              className="hidden sm:inline font-mono-code text-[10px] px-1.5 py-0.5 rounded-md"
-              style={{
-                backgroundColor: 'rgba(255,255,255,0.06)',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              ⌘K
-            </kbd>
+            <span className="hidden sm:inline">{t(UI.nav.search, lang)}</span>
           </button>
 
           <button
