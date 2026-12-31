@@ -30,7 +30,7 @@ export const UI = {
   pageTitle: {
     en: 'Adilzhan Kuandykov — Java Backend Developer',
     ru: 'Адильжан Куандыков — Java Backend разработчик',
-    kk: 'Әділжан Қуандықов — Java Backend әзірлеушісі',
+    kk: 'Адильжан Куандыков — Java Backend әзірлеушісі',
   },
   nav: {
     projects: { en: 'Projects', ru: 'Проекты', kk: 'Жобалар' },
@@ -55,7 +55,7 @@ export const UI = {
     fullName: {
       en: 'Adilzhan Kuandykov',
       ru: 'Адильжан Куандыков',
-      kk: 'Әділжан Қуандықов',
+      kk: 'Адильжан Куандыков',
     },
     subtitleBeforeUni: {
       en: '2nd-year Software Engineering student at',
