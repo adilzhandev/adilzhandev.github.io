@@ -174,6 +174,17 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
         },
       },
       {
+        id: 'cli:portrait',
+        group: 'Terminal',
+        title: 'portrait (ASCII art)',
+        subtitle: t(UI.terminal.helpProfile[10].desc, lang),
+        keywords: 'portrait photo ascii avatar art фото портрет',
+        action: () => {
+          onClose();
+          onRunTerminalCommand('portrait');
+        },
+      },
+      {
         id: 'cli:repos',
         group: 'Terminal',
         title: 'repos',

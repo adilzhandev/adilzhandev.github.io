@@ -2,6 +2,12 @@ import React, { useState, useRef, useEffect, useImperativeHandle, forwardRef } f
 import { Maximize2, Minimize2, RotateCcw, Sparkles, Copy, Check } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { GITHUB_REPOS } from '../data/githubRepos';
+import {
+  ASCII_PORTRAIT_DARK,
+  ASCII_PORTRAIT_LIGHT,
+  ASCII_MINI_DARK,
+  ASCII_MINI_LIGHT,
+} from '../data/asciiPortrait';
 import { THEMES, THEME_ORDER, ThemeId, resolveThemeId } from '../data/themes';
 import { Lang, LANG_META, UI, t, resolveLang } from '../data/i18n';
 import {
@@ -57,6 +63,9 @@ const ALL_COMMANDS = [
   'links',
   'facts',
   'hobbies',
+  'portrait',
+  'photo',
+  'ascii',
   'api',
   'curl',
   'spring',
@@ -860,19 +869,32 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         return;
       }
 
-      if (cmd === 'neofetch' || cmd === 'fastfetch') {
+      if (cmd === 'portrait' || cmd === 'photo' || cmd === 'ascii' || cmd === 'avatar') {
+        const lines = THEMES[theme].isLight ? ASCII_PORTRAIT_LIGHT : ASCII_PORTRAIT_DARK;
         pushEntry(
           trimmed,
-          <div className="flex gap-4 items-start text-xs py-1">
-            <pre className="leading-snug shrink-0 hidden sm:block" style={{ color: 'var(--accent-peach)' }}>
-              {[
-                '   ( (     ',
-                '    ) )    ',
-                ' ........  ',
-                ' |      |] ',
-                ' \\      /  ',
-                "  `----'   ",
-              ].join('\n')}
+          <div className="py-1 overflow-hidden">
+            <pre
+              className="m-0 whitespace-pre text-[4.4px] sm:text-[5.5px] leading-[1.06]"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {lines.join('\n')}
+            </pre>
+          </div>
+        );
+        return;
+      }
+
+      if (cmd === 'neofetch' || cmd === 'fastfetch') {
+        const mini = THEMES[theme].isLight ? ASCII_MINI_LIGHT : ASCII_MINI_DARK;
+        pushEntry(
+          trimmed,
+          <div className="flex gap-4 items-center text-xs py-1">
+            <pre
+              className="m-0 whitespace-pre text-[6px] sm:text-[7px] leading-[1.08] shrink-0 hidden sm:block"
+              style={{ color: 'var(--accent-primary)' }}
+            >
+              {mini.join('\n')}
             </pre>
             <div className="space-y-0.5 min-w-0">
               <div className="font-semibold" style={{ color: 'var(--accent-primary)' }}>

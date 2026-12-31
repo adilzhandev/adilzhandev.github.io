@@ -21,6 +21,7 @@ import { Navbar } from './components/Navbar';
 import { HeroTerminal, HeroTerminalHandle } from './components/HeroTerminal';
 import { CommandMenu } from './components/CommandMenu';
 import { GitHubProjectsGrid } from './components/GitHubProjectsGrid';
+import { AsciiPortraitCard } from './components/AsciiPortraitCard';
 
 const THEME_STORAGE_KEY = 'adilzhandev-minimal-theme';
 const LANG_STORAGE_KEY = 'adilzhandev-lang';
@@ -775,8 +776,13 @@ export function App() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left: Personal Narrative + Currently Learning */}
+            {/* Left: ASCII Portrait + Personal Narrative + Currently Learning */}
             <div className="min-w-0 lg:col-span-5 space-y-6">
+              <AsciiPortraitCard theme={theme} lang={lang} />
+            </div>
+
+            {/* Right: Bio + Currently Learning + Clean Skill Bento */}
+            <div className="min-w-0 lg:col-span-7 space-y-6">
               <div className="space-y-4 text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                 {PROFILE.aboutParagraphs.map((p, i) => (
                   <p key={i}>{t(p, lang)}</p>
@@ -788,6 +794,7 @@ export function App() {
                 style={{
                   backgroundColor: 'var(--bg-card)',
                   borderColor: 'var(--border-accent)',
+                  boxShadow: 'var(--card-shadow)',
                 }}
               >
                 <div className="inline-flex items-center gap-2 text-xs font-mono-code font-medium" style={{ color: 'var(--accent-primary)' }}>
@@ -810,37 +817,36 @@ export function App() {
                   ))}
                 </div>
               </div>
-            </div>
 
-            {/* Right: Clean Skill Bento */}
-            <div className="min-w-0 lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {PROFILE.skillGroups
-                .filter((g) => g.key !== 'currentlyLearning')
-                .map((group) => (
-                  <div
-                    key={group.key}
-                    className="surface-card rounded-2xl border p-5 space-y-3.5"
-                  >
-                    <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      {t(group.category, lang)}
-                    </h3>
-                    <div className="flex flex-wrap gap-1.5">
-                      {group.items.map((skill) => (
-                        <span
-                          key={skill}
-                          className="px-2.5 py-1 rounded-lg text-xs border"
-                          style={{
-                            backgroundColor: 'var(--bg-pill)',
-                            borderColor: 'var(--border-subtle)',
-                            color: 'var(--text-secondary)',
-                          }}
-                        >
-                          {skill}
-                        </span>
-                      ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {PROFILE.skillGroups
+                  .filter((g) => g.key !== 'currentlyLearning')
+                  .map((group) => (
+                    <div
+                      key={group.key}
+                      className="surface-card rounded-2xl border p-5 space-y-3.5"
+                    >
+                      <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                        {t(group.category, lang)}
+                      </h3>
+                      <div className="flex flex-wrap gap-1.5">
+                        {group.items.map((skill) => (
+                          <span
+                            key={skill}
+                            className="px-2.5 py-1 rounded-lg text-xs border"
+                            style={{
+                              backgroundColor: 'var(--bg-pill)',
+                              borderColor: 'var(--border-subtle)',
+                              color: 'var(--text-secondary)',
+                            }}
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+              </div>
             </div>
           </div>
         </section>
