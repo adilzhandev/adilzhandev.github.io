@@ -205,6 +205,7 @@ export const UI = {
     helpSystem: [
       { cmd: 'lang ru', desc: { en: 'Switch language live (lang en / ru / kz)', ru: 'Сменить язык (lang en / ru / kz)', kk: 'Тілді ауыстыру (lang en / ru / kz)' } },
       { cmd: 'theme', desc: { en: 'Switch color palette (6 themes, incl. light)', ru: 'Сменить тему (6 тем, включая светлую)', kk: 'Түс тақырыбын ауыстыру (6 тақырып, ашық бар)' } },
+      { cmd: 'cursor off', desc: { en: 'Toggle graph cursor trail (cursor on/off)', ru: 'Вкл/выкл графовый след курсора (cursor on/off)', kk: 'Курсор граф ізін қосу/өшіру (cursor on/off)' } },
       { cmd: 'goto projects', desc: { en: 'Scroll page to any section', ru: 'Прокрутить страницу к разделу', kk: 'Бетті кез келген бөлімге жылжыту' } },
       { cmd: 'ls', desc: { en: 'Explore virtual files (ls, cd, cat, tree, grep)', ru: 'Виртуальная ФС (ls, cd, cat, tree, grep)', kk: 'Виртуалды ФЖ (ls, cd, cat, tree, grep)' } },
       { cmd: 'sudo hire-me', desc: { en: 'Easter eggs: sudo hire-me, sl, vim, sudo rm -rf /', ru: 'Пасхалки: sudo hire-me, sl, vim, sudo rm -rf /', kk: 'Пасхалкалар: sudo hire-me, sl, vim, sudo rm -rf /' } },

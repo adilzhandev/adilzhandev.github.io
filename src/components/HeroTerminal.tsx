@@ -24,6 +24,8 @@ interface HeroTerminalProps {
   onLangChange: (lang: Lang) => void;
   theme: ThemeId;
   onThemeChange: (theme: ThemeId) => void;
+  cursorTrailEnabled: boolean;
+  onToggleCursorTrail: (enabled: boolean) => void;
   onNavigateSection: (sectionId: string) => void;
   onTriggerGlitch: () => void;
   isModal?: boolean;
@@ -68,6 +70,7 @@ const ALL_COMMANDS = [
   'man',
   'lang',
   'theme',
+  'cursor',
   'goto',
   'ls',
   'll',
@@ -188,6 +191,8 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
       onLangChange,
       theme,
       onThemeChange,
+      cursorTrailEnabled,
+      onToggleCursorTrail,
       onNavigateSection,
       onTriggerGlitch,
       isModal = false,
@@ -1235,6 +1240,55 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
         return;
       }
 
+      if (cmd === 'cursor') {
+        const arg = rest.toLowerCase();
+        if (arg === 'off' || arg === '0' || arg === 'false') {
+          onToggleCursorTrail(false);
+          pushEntry(
+            trimmed,
+            <div className="text-xs" style={{ color: 'var(--accent-amber)' }}>
+              {lang === 'ru'
+                ? 'Графовый след курсора выключен (включить: cursor on).'
+                : lang === 'kk'
+                  ? 'Курсор граф ізі өшірілді (қосу: cursor on).'
+                  : 'Graph cursor trail disabled (re-enable with: cursor on).'}
+            </div>
+          );
+        } else if (arg === 'on' || arg === '1' || arg === 'true') {
+          onToggleCursorTrail(true);
+          pushEntry(
+            trimmed,
+            <div className="text-xs" style={{ color: 'var(--accent-green)' }}>
+              {lang === 'ru'
+                ? 'Графовый след курсора включён.'
+                : lang === 'kk'
+                  ? 'Курсор граф ізі қосылды.'
+                  : 'Graph cursor trail enabled.'}
+            </div>
+          );
+        } else {
+          const next = !cursorTrailEnabled;
+          onToggleCursorTrail(next);
+          pushEntry(
+            trimmed,
+            <div className="text-xs" style={{ color: next ? 'var(--accent-green)' : 'var(--accent-amber)' }}>
+              {next
+                ? lang === 'ru'
+                  ? 'Графовый след курсора включён.'
+                  : lang === 'kk'
+                    ? 'Курсор граф ізі қосылды.'
+                    : 'Graph cursor trail enabled.'
+                : lang === 'ru'
+                  ? 'Графовый след курсора выключен.'
+                  : lang === 'kk'
+                    ? 'Курсор граф ізі өшірілді.'
+                    : 'Graph cursor trail disabled.'}
+            </div>
+          );
+        }
+        return;
+      }
+
       if (cmd === 'theme' || cmd === 'themes') {
         if (!rest) {
           pushEntry(
@@ -1481,6 +1535,11 @@ export const HeroTerminal = forwardRef<HeroTerminalHandle, HeroTerminalProps>(
           id.startsWith(partial)
         );
         if (found) setInput(`goto ${found}`);
+        return;
+      }
+      if (cmd === 'cursor') {
+        const found = ['on', 'off'].find((id) => id.startsWith(partial));
+        if (found) setInput(`cursor ${found}`);
         return;
       }
       if (cmd === 'docker') {

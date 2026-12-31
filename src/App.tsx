@@ -24,6 +24,7 @@ import { HeroTerminal, HeroTerminalHandle } from './components/HeroTerminal';
 import { CommandMenu } from './components/CommandMenu';
 import { GitHubProjectsGrid } from './components/GitHubProjectsGrid';
 import { PortraitCard } from './components/PortraitCard';
+import { GraphCursorTrail } from './components/GraphCursorTrail';
 
 const THEME_STORAGE_KEY = 'adilzhandev-minimal-theme';
 const LANG_STORAGE_KEY = 'adilzhandev-lang';
@@ -58,6 +59,7 @@ export function App() {
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
   const [terminalModalOpen, setTerminalModalOpen] = useState(false);
   const [glitchActive, setGlitchActive] = useState(false);
+  const [cursorTrailEnabled, setCursorTrailEnabled] = useState(true);
   const [copiedCert, setCopiedCert] = useState<string | null>(null);
 
   const heroTerminalRef = useRef<HeroTerminalHandle>(null);
@@ -150,6 +152,9 @@ export function App() {
       className={`min-h-screen relative overflow-x-clip ${glitchActive ? 'glitch-active' : ''}`}
       style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}
     >
+      {/* Interactive Graph Constellation Cursor Trail (desktop only) */}
+      <GraphCursorTrail theme={theme} enabled={cursorTrailEnabled} />
+
       {/* Subtle Ambient Top Glow + Fading Dot Grid */}
       <div
         aria-hidden="true"
@@ -316,6 +321,8 @@ export function App() {
                 onLangChange={setLang}
                 theme={theme}
                 onThemeChange={handleSetTheme}
+                cursorTrailEnabled={cursorTrailEnabled}
+                onToggleCursorTrail={setCursorTrailEnabled}
                 onNavigateSection={handleNavigateSection}
                 onTriggerGlitch={handleTriggerGlitch}
                 onToggleModal={() => setTerminalModalOpen(true)}
@@ -1024,6 +1031,8 @@ export function App() {
               onLangChange={setLang}
               theme={theme}
               onThemeChange={handleSetTheme}
+              cursorTrailEnabled={cursorTrailEnabled}
+              onToggleCursorTrail={setCursorTrailEnabled}
               onNavigateSection={handleNavigateSection}
               onTriggerGlitch={handleTriggerGlitch}
               isModal={true}
